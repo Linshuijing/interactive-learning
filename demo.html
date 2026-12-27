@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>木箱实验 · 动手物理</title><style>*{box-sizing:border-box}
+body{margin:0;color:#172841;background:#f4f6fa;font:15px/1.65 "Microsoft YaHei",sans-serif}
+.wrap{width:min(1160px,94%);margin:auto}
+header{background:white;border-bottom:1px solid #dde3ee}
+header .wrap,strong,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header .wrap{height:76px}strong{font-size:20px;letter-spacing:1px}
+nav button{padding:24px 14px;border:none;border-radius:0;color:#66758a;border-bottom:3px solid transparent}
+nav .on{border-color:#245de4;color:#245de4}
+nav i{font:600 13px Arial;margin-right:7px}
+button,input,textarea{font:inherit;color:inherit;border:1px solid #d7dfeb;background:white;border-radius:9px;padding:10px 14px}
+button{cursor:pointer;font-weight:600;transition:.15s}
+button:hover,.selected{background:#eef4ff;color:#2358d5;border-color:#477df3}
+button:disabled{opacity:.48;cursor:default}
+.primary{background:#255fe9;color:white;border-color:#255fe9}
+.primary:hover{background:#124ed6;color:white}
+.sub{font-size:14px;padding:7px 14px}
+#intro{margin:32px 0 23px}
+h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(25px,3vw,34px);letter-spacing:.4px;line-height:1.35}
+h2{font-size:19px}h3{font-size:16px}
+p,small,.muted{color:#607087}small{font-size:13px}
+#layout{display:grid;grid-template-columns:1.86fr 1fr;gap:22px;margin-bottom:50px;align-items:start}
+section,aside,dialog{background:white;border:1px solid #dce3ed;border-radius:18px;overflow:hidden;box-shadow:0 4px 12px #1b3a6005}
+aside,.pad,dialog{padding:24px}
+aside{border-top:4px solid #285feb}
+.scene{position:relative;background-color:#f0f6ff;background-image:linear-gradient(#dce7f880 1px,transparent 1px),linear-gradient(90deg,#dce7f880 1px,transparent 1px);background-size:25px 25px}
+.scene svg,.graph{width:100%;display:block}
+.scene .row{padding:17px 21px 0}
+.badge{border-radius:20px;background:white;color:#385479;font-size:13px;padding:4px 12px;border:1px solid #d5e2f5}
+b,.blue{color:#225de8}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:15px 0;border-block:1px solid #e2e8f0}
+.metrics div+div{border-left:1px solid #e3e9f4}
+.metrics span{font:bold 21px/1.5 Arial;display:block}
+.row>*{min-width:0}.flex>*{flex:1}
+input[type=range]{width:100%;accent-color:#225de8;padding:0;margin:12px 0 0;cursor:pointer}
+hr{border:0;border-top:1px solid #e3e8f2;margin:19px 0}
+.stack{display:grid;gap:10px;margin:14px 0}
+.stack button{text-align:left}
+.note{background:#eff5ff;border-radius:10px;padding:14px;color:#254784;margin:14px 0}
+.good{background:#e7f8f1;color:#137354}
+.wide,textarea{width:100%}textarea{resize:vertical;min-height:65px}
+label{display:block;margin:10px 0}input[type=number]{width:105px;padding:7px}
+dialog{width:min(540px,94%);color:inherit}dialog::backdrop{background:#15264266}
+@media(max-width:840px){#layout{grid-template-columns:1fr}header .wrap{flex-wrap:wrap;height:auto;padding-top:12px}nav{order:3;width:100%;gap:0}nav button{font-size:14px;padding:10px 3px}#intro{margin:20px 0}.pad,aside{padding:16px}.metrics span{font-size:16px}.row{gap:6px}.row button{padding:9px 6px}.scene .row{padding:10px 10px 0}}
+/* Motion lab */
+.wrap{width:min(1260px,94%)}
+#layout{grid-template-columns:minmax(0,2.3fr) minmax(320px,1fr)}
+#intro{margin:22px 0 18px}
+.scene svg{height:auto;font-family:Arial,"Microsoft YaHei",sans-serif}
+.hud,.transport,#tasks button{display:flex;justify-content:space-between;align-items:center}
+.hud{position:absolute;top:14px;left:16px;right:16px;pointer-events:none}
+.hud span{font-size:14px;border-radius:20px;background:#fffE;color:#203750;padding:5px 14px;font-weight:bold}
+#clock,.metrics,.force{font-variant-numeric:tabular-nums}
+.transport{padding:13px 19px;gap:8px}
+.transport input{margin:0;min-width:30px;flex:1}
+.transport button,.chart button{padding:7px 12px;font-size:14px}
+#run{min-width:78px}#rate{min-width:63px}
+.metrics{background:#fafcff;padding:11px 0}
+#m0{color:#06796d}
+.chart{padding:14px 22px}
+.chart h3,aside h2{margin:0}
+.chart svg{width:100%;display:block;fill:#526a88;font:15px Arial,"Microsoft YaHei",sans-serif}
+#message{background:#edf5ff;padding:12px;border-radius:10px;color:#244879;margin:15px 0;min-height:72px;font-size:14px}
+.force{margin-top:18px;font-weight:bold}.force b{font-size:21px}
+.presets{margin:11px 0}.presets button{padding:8px}
+.presets button:first-child{color:#b54519;background:#fff5ed;border-color:#f3d6c2}
+#tasks button{font-size:14px;margin:8px 0;color:#415875}
+#tasks button:hover{color:#225de8}
+#explain h3{margin-top:16px}
+@media(max-width:930px){#layout{grid-template-columns:1fr}#intro{margin:15px 0}}
+@media(max-width:570px){
+.scene{overflow:hidden}.scene svg{width:100%}
+.hud{top:4px;left:5px;right:5px}.hud span{font-size:10px;padding:2px 7px}
+.transport{gap:4px;padding:9px 6px}.transport button{padding:6px;font-size:12px}
+#run{min-width:56px}#rate{min-width:44px}
+.metrics small{font-size:10px}.chart{padding:10px}.chart svg{font-size:20px}
+#intro p{font-size:13px}h1{font-size:22px}
+}
+/* Guided comparisons, measurement and transfer */
+header .wrap{gap:10px}nav{gap:3px}nav button{padding-inline:12px}
+.tabs{padding:18px}.pad .tabs{padding:0 0 14px}
+.tabs button{font-size:15px}
+.notice{padding:14px 18px;margin:0;text-align:center}
+.lead{margin:16px 0}
+.review{margin-top:12px}
+#pairData:empty{display:none}
+#pairData span{font-size:18px}
+#response{margin-top:12px}
+#log{white-space:pre-wrap;overflow-wrap:anywhere}
+dialog{overflow:auto;max-height:84vh}
+.data .transport{padding:10px 0}
+.plot{cursor:crosshair;margin:8px 0}
+#bars{margin-top:18px}
+.energy{position:relative;height:18px;margin:12px 0;background:#eff3fa;border-radius:6px}
+.energy div{position:absolute;top:0;bottom:0;transition:width 70ms linear}
+.energy div:first-child{right:50%;background:#da733a;border-radius:6px 0 0 6px}
+.energy div+div{left:50%;background:#2765e1;border-radius:0 6px 6px 0}
+.route{background:linear-gradient(#edf6ff,#fafcff);border-radius:12px;margin:15px 0}
+.answers{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;margin-bottom:14px}
+.answers label{font-size:14px}
+.choices{justify-content:flex-start;flex-wrap:wrap}
+.choices label{margin:0 12px 10px 0}
+input[type=radio]{accent-color:#245de4}
+.prompt{color:#263c59;font-size:16px;line-height:1.9}
+textarea{margin-bottom:8px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #80b3fb;outline-offset:2px}
+@media(max-width:1100px){.answers{grid-template-columns:1fr}}
+@media(max-width:930px){.answers{grid-template-columns:1fr 1fr}}
+@media(max-width:740px){.answers{grid-template-columns:1fr}nav button{padding:10px 4px;font-size:13px}nav i{display:none}.tabs{padding:10px}.tabs button{font-size:13px}.data{padding:12px}.data .transport{gap:4px}#pairData span{font-size:14px}.plot{font-size:20px}.prompt{font-size:14px}}
+.evidence{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.evidence button{min-height:82px;text-align:left}
+@media(max-width:600px){.evidence{grid-template-columns:1fr}.evidence button{min-height:48px}.lanes{min-width:0}}
+@media(min-width:931px){.data{padding:20px 30px}.data .plot{width:100%;max-height:none}}
+@media(max-width:1050px){
+ header .wrap{height:auto;flex-wrap:wrap;padding-top:12px}
+ nav{order:3;width:100%;overflow-x:auto}
+ nav button{white-space:nowrap;flex:1;padding:10px 6px}
+}
+</style>
+</head><body><header><div class="wrap"><strong><a href="index.html" style="font-size:14px;text-decoration:none;color:#235dec">← 首页</a><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#235dec"/><path d="M7 23 15 10h11M12 24l7-11M18 24l5-8" fill="none" stroke="white" stroke-width="3"/></svg>动手物理</strong><nav></nav><button class="sub" onclick="report()">练习记录</button></div></header>
+<main class="wrap"><div id="intro"></div><div id="layout"></div></main>
+<dialog><button style="float:right" onclick="this.parentElement.close()">关闭</button><h2>练习记录</h2><div id="log"></div><button class="wide review" onclick="downloadLog()">导出本页记录（JSON）</button></dialog>
+<script>// Original exercises. A skill can be revisited in a second context.
+const paths=['受力分析','运动图像','合力与加速度','功与能','分段与衔接']
+const goals=['确定研究对象，判断摩擦力','用斜率或面积描述运动','从合力推断速度变化','区分单个力的功与合功','找到运动过程的分界点']
+const step=(prompt,options,answer,hints,explanation)=>({prompt,options,answer,hints,explanation})
+function friction(id,title,item,f,limit,k){
+ return {id,title,stem:item+'放在水平地面上，最大静摩擦力为 '+limit+' N，滑动摩擦力为 '+k+' N。现在沿水平方向向右拉，拉力为 '+f+' N。除拉力和摩擦力外，没有其他水平力。',steps:[
+ step('如果它原来静止，摩擦力是多少？',['向左 '+limit+' N','向左 '+f+' N','没有摩擦力'],1,['先判断会不会滑动。','比较拉力和最大静摩擦力。','保持静止时，水平方向合力为零。'],'拉力小于静摩擦上限，实际静摩擦力向左，大小等于拉力。'),
+ step('如果它原来向右滑动，此刻速度大小如何变化？',['增大','不变','减小'],f===k?1:f>k?0:2,['现在接触面有相对滑动。','滑动摩擦力向左，与速度相反。','取向右为正，合力为 '+f+' − '+k+' N。'],'向右的合力分量为 '+(f-k)+' N。加速度由合力决定，合力为零时速度保持不变。')]}
+}
+const samples=[
+ [friction('local-box','木箱的摩擦力','木箱',6,8,6),friction('local-bag','行李箱的运动','无轮行李箱',5,10,7)],
+ [['电梯上行','电梯在 3 s 内的位置从 2 m 增至 14 m，位置随时间线性变化。','这段时间内速度是多少？',['4 m/s','14 m/s','12 m/s'],0,['关注位置的变化。','位置图的斜率表示速度。','用 (14 − 2) ÷ 3。'],'位移为 12 m，用时 3 s，速度为 4 m/s。'],
+ ['列车进站','列车沿直线匀减速，速度从 12 m/s 经 4 s 降到零。','这段位移的大小是多少？',['48 m','24 m','3 m'],1,['试画速度时间图。','图线下方是三角形。','面积等于底乘高的一半。'],'位移等于速度图线下的面积，即 12 × 4 ÷ 2 = 24 m。']],
+ [['小车刹车','质量为 2 kg 的小车向右运动，受到向左 6 N 的合力。','向右为正，加速度是多少？',['3 m/s²','−3 m/s²','0'],1,['速度方向和加速度方向可以不同。','合力决定加速度方向。','a = −6 ÷ 2。'],'合力向左，加速度为 −3 m/s²。'],
+ ['竖直上抛','小球竖直上抛，忽略空气阻力，g = 10 m/s²。','最高点的加速度如何？',['为零','向上 10 m/s²','向下 10 m/s²'],2,['想一想这一瞬间的受力。','重力依然存在。','合力为 mg，方向向下。'],'瞬时速度为零时，小球仍有向下的重力加速度。']],
+ [['水平拖箱','木箱受 6 N 水平拉力，沿拉力方向匀速滑动 2 m。','拉力做了多少功？',['0 J','12 J','−12 J'],1,['题目问的是哪个力？','拉力与位移同向。','用 W = Fs。'],'拉力做正功 12 J，合功才是零。'],
+ ['滑板减速','滑板水平向前滑行 4 m，受到恒定的 3 N 反向阻力。','阻力做了多少功？',['−12 J','12 J','0 J'],0,['比较力和位移的方向。','夹角为 180°。','W = Fs cos 180°。'],'阻力做负功，W = −3 × 4 J = −12 J。']],
+ [['松手后的木箱','木箱从 x = 0 被拖到 x = 5 m 后松手，在 x = 7 m 停止。','计算松手后摩擦功，使用哪段位移大小？',['7 m','5 m','2 m'],2,['先圈定过程。','松手才是起始事件。','用停止位置减去松手位置。'],'松手后位移为 7 − 5 = 2 m。'],
+ ['雪橇脱绳','雪橇从静止出发，运动 6 s 时脱绳，出发后第 10 s 末停下。','脱绳后滑行了多久？',['4 s','6 s','10 s'],0,['只看脱绳后的阶段。','两个时刻以出发为时间原点。','用结束时刻减去分界时刻。'],'脱绳后滑行了 10 − 6 = 4 s。']]
+].flatMap((pair,i)=>pair.map((v,j)=>({topic:'力学',type:'单选',skill:paths[i],...(i?{id:'local-'+i+j,title:v[0],stem:v[1],steps:[step(...v.slice(2))]}:v)})))
+</script><script>// Rightward pull on a 2 kg box. Split the step at zero velocity.
+function advance({x,v},F,dt){
+  const a=(F-6)/2
+  if(v===0 && F<=8) return {x,v,f:F,a:0}
+  if(a<0 && v<=-a*dt+1e-12) return {x:x-v*v/(2*a),v:0,f:F,a:0}
+  return {x:x+v*dt+a*dt*dt/2,v:v+a*dt,f:6,a}
+}
+if(typeof module!=='undefined')module.exports=advance
+</script><script>function stage(){
+ const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+ return `<svg viewBox="0 0 960 365" width="960" height="365" role="img" aria-label="港口水平试验台，木箱中心在零到十米标尺上移动" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+ <defs>
+ ${[['sky','#a6d7f6','#f5fbfb'],['sea','#86c6db','#cae5ec'],['deck','#d5e2ed','#f3f7fb'],['beam','#ffda8c','#e5983e'],['board','#ebaa50','#c97a2a'],['steel','#8094a6','#33475e']].map(([id,a,b])=>`<linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join('')}
+ <g id="crane" fill="#79a4be" stroke="#79a4be"><path d="M-18 0L-3-96H4L20 0M-14-25H15M-9-52H10M-5-79H6M-34-94H93" stroke-width="5" fill="none"/><path d="M-33-94L0-125 90-94M0-94V-125M71-94V-59M75-94V-59M-14-26L10-52 -5-78 4-94" fill="none" stroke-width="2"/><rect x="-34" y="-92" width="20" height="11"/><rect x="-9" y="-102" width="20" height="10"/><rect x="68" y="-60" width="10" height="5"/></g>
+ <g id="crate" stroke-linejoin="round">
+ <path d="M-57-104L-40-115H57L42-104Z" fill="#ffdf95" stroke="#844821" stroke-width="2"/>
+ <path d="M42-104L57-115V-11L42 0Z" fill="#995020" stroke="#733b18" stroke-width="2"/>
+ <path d="M46-99L54-105V-19L46-13Z" fill="#6f381d"/><path d="M46-22L54-89V-69L46-14" fill="#c57530"/>
+ <rect x="-57" y="-104" width="99" height="104" rx="2" fill="#7a421d"/>
+ ${repeat(5,i=>`<g transform="translate(-54 ${-101+20*i})"><rect width="93" height="19" fill="url(#board)"/><path d="M5 4Q21 8 39 5T87 6M19 13Q37 16 70 12" stroke="#ae6625" fill="none"/></g>`)}
+ <path d="M-52-87L23-8H37V-19L-40-98H-52Z" fill="#e2933f" stroke="#904e22" stroke-width="2"/>
+ <path d="M-49-23L21-97H35V-84L-35-9H-49Z" fill="url(#beam)" stroke="#8c461c" stroke-width="2"/>
+ <path d="M-57-104H42V0H-57Z M-44-91V-13H29V-91Z" fill="url(#beam)" fill-rule="evenodd" stroke="#81421a" stroke-width="2"/>
+ <path d="M-55-102H39M-43-12H28" stroke="#ffecac" stroke-width="2"/>
+ ${[-51,35].map(x=>[-97,-7].map(y=>`<circle cx="${x}" cy="${y}" r="3" fill="#744021"/>`).join('')).join('')}
+ <rect x="-35" y="-66" width="54" height="28" rx="4" fill="#56331f"/><text x="-8" y="-46" fill="#fff4d6" font-size="18" text-anchor="middle" font-weight="bold">2 kg</text>
+ <circle cx="55" cy="-55" r="8" stroke="#354457" stroke-width="3" fill="url(#steel)"/>
+ </g></defs>
+ <rect width="960" height="225" fill="url(#sky)"/>
+ <g fill="white" opacity=".8"><path d="M-8 103Q11 72 49 81C65 36 131 39 147 79Q177 65 197 91Q219 88 246 103Z"/><path d="M547 65Q568 44 592 50Q635 3 676 48Q711 41 741 65Z"/><path d="M332 108Q352 85 383 91Q405 69 440 97L477 108Z"/></g>
+ <path d="M0 174L115 128 164 144 250 114 357 160 510 103 586 131 653 113 709 148 812 108 960 167V215H0" fill="#b0d0e2"/>
+ <path d="M0 171L119 153 231 188 303 160 377 179 463 150 504 159 617 138 733 179 960 144V210H0" fill="#98bdd2"/>
+ <g opacity=".84"><use xlink:href="#crane" transform="translate(863 201) scale(-1.27 1.27)"/><use xlink:href="#crane" transform="translate(934 201) scale(-.79 .79)"/><use xlink:href="#crane" transform="translate(45 201) scale(.62)"/></g>
+ <path fill="#729cb6" d="M0 170H79V183H104V193H184V201H0ZM766 195V183H803V168H860V180H895V154H960V205H731V195Z"/>
+ <rect y="201" width="960" height="41" fill="url(#sea)"/>
+ ${repeat(42,i=>`<path d="M${i*151%960} ${204+(i*13)%32}h${10+i*19%58}" stroke="#e9faff" stroke-width="2" opacity=".65"/>`)}
+ <path d="M0 238H960" stroke="#58758e" stroke-width="8"/><rect y="240" width="960" height="55" fill="url(#deck)"/>
+ ${repeat(15,i=>`<path d="M${60*i+60} 240L${84*i-108} 295" stroke="#aabdcd"/>`)}
+ <path d="M0 291H960" stroke="#8fa6b9" stroke-width="4"/>
+ <rect y="293" width="960" height="72" fill="#203750"/>
+ ${repeat(81,i=>`<path d="M${i*12} 294v${i%5?7:15}" stroke="#90aac3" stroke-width="${i%5?1:2}"/>`)}
+ ${repeat(11,i=>`<text x="${180+60*i}" y="332" text-anchor="middle" fill="#f1f8ff" font-size="18">${i}</text>`)}
+ <text x="831" y="332" font-size="17" fill="#b3cae0">m</text>
+ <g id="trail"></g><g id="box"><path d="M-60 0L-38-16H61L102 0Z" fill="#405675" opacity=".23"/><ellipse cx="0" cy="0" rx="62" ry="5" fill="#23374d" opacity=".28"/><use xlink:href="#crate"/>
+ <path d="M0 0V18" stroke="#0f8e82" stroke-width="3"/><path d="M-7 25L0 16L7 25Z" fill="#4ae6c2"/>
+ <g id="vectors"></g></g></svg>`
+}
+</script><script>const $=s=>document.querySelector(s), names=['自由探索','测量与解释','独立挑战','双轨对照','判断起滑'],records=new Map()
+let page=0,frame,init=2,F=6,t,state,running,seen=new Set(),selected=-1,checked=false,help=0
+function go(n){
+ cancelAnimationFrame(frame);running=false;playing=false;page=n
+ $('nav').innerHTML=[4,0,3,1,2].map((i,j)=>`<button class="${n===i?'on':''}" onclick="go(${i})"><i>0${j+1}</i>${names[i]}</button>`).join('')
+ $('#layout').innerHTML='<section></section><aside></aside>'
+ if(n===4)return guide()
+ $('#intro').innerHTML='<h1>'+['同样拉 6 N，木箱会怎么动？','哪一段可以用来测滑动摩擦力？','换个情境，试试行李箱','两只木箱，同时出发'][n]+'</h1><p>'+['观察木箱在松手后滑了多远，再改变初始状态和拉力，试试你的判断。','从同一次实验的记录中选取数据，再计算各力做的功。','独立完成以下问题。取向右为正方向，g = 10 m/s²。','先预测，再看两条轨道上的运动。每一组实验都使用同一把标尺和同一个时钟。'][n]+'</p>'
+ $('#layout').innerHTML='<section></section><aside></aside>'
+ ;[explore,measure,challenge,compare][n]()
+}
+function explore(){
+ $('section').innerHTML=`<div class="scene">${stage()}<div class="hud"><span id="status"></span><span id="clock"></span></div></div>
+ <div class="transport"><button class="primary" id="run" onclick="play()"></button><button aria-label="回到起点" title="回到起点" onclick="seek(0)">↶</button>
+ <input type="range" aria-label="回看已记录的运动" id="seek" min="0" max="6" step="0.001" value="0" oninput="seek(+this.value)">
+ <button id="rate" onclick="rate=rate===1?.5:rate===.5?.25:1;draw()">1×</button>
+ <button onclick="pause();forward(.1)" title="前进 0.1 秒">+0.1 s</button></div>
+ <div class="metrics">${['速度 / m·s⁻¹','位移 / m','合力 / N','加速度 / m·s⁻²'].map((s,i)=>`<div><small>${s}</small><span id="m${i}"></span></div>`).join('')}</div>
+ <div class="chart"><div class="row"><h3>运动记录</h3><div><button id="speed" onclick="mode='v';draw()">速度</button><button id="distance" onclick="mode='x';draw()">位移</button></div></div>
+ <svg id="curve" viewBox="0 0 740 150" aria-label="运动随时间变化的曲线"></svg>
+ <small id="caption"></small></div>`
+ $('aside').innerHTML=`<div class="row"><h2>实验控制</h2><button class="sub" onclick="demoRun()">↻ 重播演示</button></div>
+ <p id="message"></p><h3>初始状态</h3><div class="row flex"><button id="still" onclick="reset(0,6)">静止</button><button id="slide" onclick="reset(2,6)">滑动 2 m/s</button></div>
+ <div class="row force">水平拉力 <b id="force"></b></div>
+ <input aria-label="水平拉力" id="pull" type="range" min="0" max="12" step=".5" oninput="change(+this.value)">
+ <div class="row muted"><small>0 N</small><small>6 N</small><small>12 N</small></div>
+ <div class="row flex presets"><button onclick="change(0)">松手</button><button onclick="change(6)">6 N</button><button onclick="change(10)">10 N</button></div>
+ <small>最大静摩擦 8 N　·　滑动摩擦 6 N</small><hr>
+ <div class="row"><h3>对照实验</h3><b id="count"></b></div><div id="tasks"></div>
+ <div id="explain"></div><button class="primary wide review" onclick="go(3)">双轨对照 · 先预测再验证 →</button>`
+ tasks()
+ if(first){first=false;demoRun()}else reset(init,6)
+}
+let first=true,rate=1,mode='v',events,end,automatic,reasonText=''
+function tasks(){
+ $('#count').textContent=seen.size+' / 3'
+ $('#tasks').innerHTML=['静止起步 · 拉力 6 N','滑动起步 · 拉力 6 N','滑动中松手，观察停止'].map((s,i)=>`<button class="wide" onclick="preset(${i})"><span class="${seen.has(i)?'blue':''}">${seen.has(i)?'✓':'○'}　${s}</span> ▶</button>`).join('')
+ if(seen.size===3){
+ $('#explain').innerHTML=`<h3>合力为零，为什么速度不同？</h3><textarea id="reason" placeholder="写下你的解释" oninput="reasonText=this.value"></textarea><button class="primary wide" onclick="reflect()">对照解释</button><div id="reflection"></div>`
+ $('#reason').value=reasonText
+ }
+}
+function reflect(){
+ let r=$('#reason').value.trim();if(!r)return $('#reason').focus()
+ save('运动解释','自评',r,0)
+ $('#reflection').innerHTML='<div class="note">合力决定加速度。合力为零时速度保持初值，所以静止的仍静止，滑动的仍以 2 m/s 运动。松手后摩擦使木箱减速，停下后摩擦力为零。</div>'
+}
+function pause(){cancelAnimationFrame(frame);running=false}
+function reset(v,force=F){
+ pause();init=v;t=end=0;automatic=false
+ events=[{time:0,x:0,v,F:force}]
+ draw()
+}
+function preset(i){reset(i?2:0,i===2?0:6);play()}
+function demoRun(){
+ reset(2,6);rate=1;automatic=true;mode='v'
+ events.push({time:2.5,x:5,v:2,F:0})
+ play()
+}
+function sample(time){
+ let e=events[0]
+ for(let i=1;i<events.length&&events[i].time<=time;i++)e=events[i]
+ return {...advance(e,e.F,time-e.time),F:e.F}
+}
+function change(f){
+ if(atLimit())reset(init,f)
+ automatic=false
+ events=events.filter(e=>e.time<t)
+ events.push({time:t,x:state.x,v:state.v,F:f})
+ end=t;draw()
+}
+function seek(time){
+ pause();t=Math.max(0,Math.min(end,time));draw()
+}
+function atLimit(){return t>=6||state.x>=10-1e-8}
+function forward(dt){
+ if(atLimit()){pause();draw();return}
+ const prev=t
+ t=Math.min(6,t+dt)
+ let next=sample(t)
+ if(next.x>=10){
+ let lo=prev,hi=t
+ for(let i=0;i<36;i++){let m=(lo+hi)/2;if(sample(m).x<10)lo=m;else hi=m}
+ t=hi
+ }else if(state.v>0&&!next.v){
+ let e=events.filter(e=>e.time<=t).pop()
+ if(e.F<6)t=Math.min(t,e.time+e.v*2/(6-e.F))
+ }
+ end=Math.max(end,t)
+ const stopped=state.v>0&&sample(t).v===0
+ if(stopped||sample(t).x>=10-1e-8||t>=6||(!state.v&&!next.v&&t>=1.5&&prev<1.5))pause()
+ draw()
+ const task=init?1:0
+ if(!automatic&&t>=.5&&events[0].F===6&&(!events[1]||events[1].time>=.5)&&!seen.has(task)){seen.add(task);tasks()}
+ if(!automatic&&stopped&&F===0&&!seen.has(2)){seen.add(2);tasks()}
+}
+function play(){
+ if(running){pause();draw();return}
+ if(atLimit()||automatic&&t>=end&&t>0&&!state.v)t=0
+ running=true;draw();let last=performance.now()
+ function tick(now){
+ let dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now
+ forward(dt*rate)
+ if(running)frame=requestAnimationFrame(tick)
+ }
+ frame=requestAnimationFrame(tick)
+}
+function arrow(n,d,y,color,label){
+ if(!n)return ''
+ let length=n*9,start=d>0?57:-57,tip=start+d*length
+ return `<g fill="${color}"><path d="M${start} ${y}H${tip}" stroke="${color}" stroke-width="5"/><path d="M${tip} ${y}l${-d*Math.min(13,length)} -8v16Z"/>
+ <g transform="translate(${d*112} ${y-26})"><rect x="-55" y="-15" width="110" height="30" rx="9" fill="white" opacity=".94"/><text y="6" font-size="17" text-anchor="middle" font-weight="bold">${label} ${n} N</text></g></g>`
+}
+function draw(){
+ state=sample(t);F=state.F
+ let {x,v,f,a}=state
+ const phase=v===0&&a===0?'静止':a>0?'加速':a<0?'减速':'匀速'
+ $('#box').setAttribute('transform',`translate(${180+60*x} 278)`)
+ $('#vectors').innerHTML=arrow(F,1,-55,'#114ed4','拉力')+arrow(f,-1,-7,'#bc4516','摩擦')+
+ `<g transform="translate(0 -146)"><rect x="-68" y="-18" width="136" height="35" rx="17" fill="#0b675e"/><text y="6" text-anchor="middle" fill="white" font-size="19" font-weight="bold">${v?'→ ':''}${v.toFixed(2)} m/s</text></g>`
+ let dots=events.slice(1).filter(e=>e.F===0&&e.time<=t).slice(-1).map(e=>'<path d="M'+(180+60*e.x)+' 336v28" stroke="#ffb367" stroke-width="3"/>').join('')
+ for(let i=0;i<t-1e-6;i+=.25)dots+=`<circle cx="${180+60*sample(i).x}" cy="350" r="4" fill="#63e5cc"/>`
+ $('#trail').innerHTML=dots+`<circle cx="${180+60*x}" cy="350" r="5" fill="white"/>`
+ $('#status').textContent=(automatic?'演示 · ':'实验 · ')+phase+(running?'':atLimit()?' · 结束':t<end?' · 回看':'')
+ $('#clock').textContent=t.toFixed(2)+' s'
+ $('#force').textContent=F+' N';$('#pull').value=F
+ $('#still').className=init?'':'selected';$('#slide').className=init?'selected':''
+ $('#rate').textContent=rate+'×'
+ $('#run').textContent=running?'Ⅱ 暂停':atLimit()||automatic&&t===end&&t>0&&!v?'↻ 重播':t?'▶ 继续':'▶ 开始'
+ $('#seek').max=end||6;$('#seek').value=t;$('#seek').disabled=!end
+ ;[v,x,F-f,a].forEach((n,i)=>$('#m'+i).textContent=n.toFixed(2))
+ $('#message').textContent=atLimit()?'已到记录边界。可回看或重播。':automatic&&t<2.5?'先以 2 m/s 匀速滑动，2.50 秒时自动松手。':!v&&!a?F?'静摩擦抵消拉力。试着把拉力调到 8 N 以上。':x?(automatic?'在 5 m 处松手，又滑行了 0.67 m 才停下。试试下方的对照实验。':'已停下，摩擦消失。试试下方三个对照实验。'):'没有水平拉力，木箱保持静止。':a<0?'摩擦力更大，木箱仍向右滑动，速度逐渐减小。':a>0?'合力向右，木箱每秒增速 '+a+' m/s。':'两力平衡，木箱保持原来的速度。'
+ graph()
+}
+function graph(){
+ let velocity=mode==='v',max=velocity?Math.max(4,Math.ceil(sample(end).v/2)*2,...events.filter(e=>e.time<=end).map(e=>Math.ceil(e.v/2)*2)):10
+ let px=s=>42+110*s,py=n=>120-100*n/max
+ let points=[0,...events.filter(e=>e.time<=end).map(e=>e.time),end]
+ for(let i=.05;i<end;i+=.05)points.push(i)
+ points.sort((a,b)=>a-b)
+ let line=points.map(s=>px(s)+','+py(sample(s)[mode])).join(' ')
+ $('#speed').className=velocity?'selected':'';$('#distance').className=velocity?'':'selected'
+ $('#curve').innerHTML=[0,max/2,max].map(n=>`<path d="M42 ${py(n)}H702" stroke="#dae3f0"/><text x="32" text-anchor="end" y="${py(n)+5}">${n}</text>`).join('')+
+ [0,1,2,3,4,5,6].map(i=>`<text x="${px(i)}" y="143" text-anchor="middle">${i}</text>`).join('')+
+ `<text x="721" y="143">s</text><polygon points="42,120 ${line} ${px(end)},120" fill="#dbf6f2"/><polyline points="${line}" stroke="#088275" fill="none" stroke-width="3"/>
+ ${events.slice(1).filter(e=>e.time<=end&&e.F===0).slice(-1).map(e=>`<path d="M${px(e.time)} 20V120" stroke="#bc4516" stroke-dasharray="4 3"/><text x="${px(e.time)}" y="15" text-anchor="middle" fill="#bc4516">松手</text>`).join('')}
+ <path d="M${px(t)} 20V120" stroke="#225de8"/><circle cx="${px(t)}" cy="${py(state[mode])}" r="5" fill="#225de8"/>`
+ $('#caption').textContent=(velocity?'纵轴为速度（m/s）':'纵轴为位移（m）')+'。标尺下方每 0.25 秒记录一次位置，拖动播放条可回看。'
+}
+</script><script>// Shared playback for the controlled experiments. The clock is in simulated seconds.
+let cursor=0,limit=0,paintFrame,playing=false,pace=1
+function transport(){
+ return `<div class="transport"><button class="primary" id="startFilm" onclick="toggleFilm()">▶ 播放</button>
+ <button onclick="scrub(0)" aria-label="回到起点">↶</button><input id="film" aria-label="实验时刻" type="range" step=".001" min="0" oninput="scrub(+this.value)">
+ <button id="pace" onclick="pace=pace===1?.5:pace===.5?.25:1;this.textContent=pace+'×'">1×</button>
+ <button onclick="scrub(cursor+.1)">+0.1 s</button></div>`
+}
+function setFilm(seconds,render,at=0){
+ limit=seconds;paintFrame=render;pace=1;$('#film').max=limit;scrub(at)
+}
+function showFilm(){
+ $('#film').value=cursor
+ $('#startFilm').textContent=playing?'Ⅱ 暂停':cursor>=limit?'↻ 重播':'▶ 播放'
+ paintFrame(cursor)
+}
+function scrub(s){
+ cancelAnimationFrame(frame);playing=false;cursor=Math.min(limit,Math.max(0,s));showFilm()
+}
+function toggleFilm(){
+ if(playing)return scrub(cursor)
+ if(cursor>=limit)cursor=0
+ playing=true;showFilm()
+ let last=performance.now()
+ function step(now){
+ cursor=Math.min(limit,cursor+pace*Math.max(0,Math.min(.1,(now-last)/1000)));last=now
+ playing=cursor<limit;showFilm()
+ if(playing)frame=requestAnimationFrame(step)
+ }
+ frame=requestAnimationFrame(step)
+}
+const tracks=[
+ {name:'相同拉力',ask:'给两只木箱同时施加 6 N 拉力，2 秒后谁走得更远？',choices:['一样远','甲更远','乙更远'],answer:2,initial:[0,2],force:[6,6],why:'甲的静摩擦力和乙的滑动摩擦力都是 6 N。两者合力为零，各自保持初速度，2 秒内分别移动 0 m 和 4 m。'},
+ {name:'静摩擦',ask:'甲和乙原来都静止，分别用 4 N 和 2 N 向右拉。摩擦力大小各是多少？',choices:['都是 8 N','分别为 4 N 和 2 N','都是 6 N'],answer:1,initial:[0,0],force:[4,2],why:'8 N 是静摩擦力的上限。木箱静止时，静摩擦力分别平衡 4 N 和 2 N 的拉力。'},
+ {name:'同时松手',ask:'两只箱子以 2 m/s、4 m/s 滑动，同时松手。乙的停止距离是甲的几倍？',choices:['2 倍','4 倍','一样远'],answer:1,initial:[2,4],force:[0,0],why:'两者减速时加速度都是 −3 m/s²。停止距离为初速度的平方除以 6，分别约为 0.67 m 和 2.67 m。'}
+]
+let pair=0,guess=-1
+function labDefs(){return stage().match(/<defs>[\s\S]*?<\/defs>/)[0]}
+function compare(){
+ cancelAnimationFrame(frame);playing=false
+ const q=tracks[pair],done=records.has(q.name)
+ guess=-1
+ $('section').innerHTML=`<div class="tabs row flex">${tracks.map((item,i)=>`<button class="${i===pair?'selected':''}" onclick="pair=${i};compare()">${item.name}</button>`).join('')}</div>
+ <svg class="graph lanes" viewBox="0 0 860 400" xmlns:xlink="http://www.w3.org/1999/xlink" aria-label="甲乙两箱同步对照">${labDefs()}
+ ${[0,1].map(i=>`<g transform="translate(0 ${i*200})"><rect width="860" height="200" fill="${i?'#e7f6f2':'#e9f2ff'}"/>
+ <text x="23" y="33" font-size="21" fill="#234362" font-weight="bold">${'甲乙'[i]}　初速 ${q.initial[i]} m/s　拉力 ${q.force[i]} N</text>
+ <text id="read${i}" x="832" y="33" font-size="21" text-anchor="end" fill="#164e72"></text>
+ <rect y="158" width="860" height="42" fill="#203750"/>
+ ${Array.from({length:41},(_,k)=>`<path d="M${140+k*14} 158v${k%10?7:13}" stroke="#b8cada"/>${k%10?'':`<text x="${140+k*14}" text-anchor="middle" y="191" fill="white" font-size="18">${k/10} m</text>`}`).join('')}
+ <g id="track${i}"></g><g id="cart${i}"><use xlink:href="#crate"/><g id="forces${i}"></g><path d="M0 0v15" stroke="#0fc8a2" stroke-width="5"/></g></g>`).join('')}</svg>
+ <div id="pairBar">${done?transport():'<p class="notice">先预测，再同时启动两个木箱。</p>'}</div>
+ <div class="metrics" id="pairData"></div>`
+ $('aside').innerHTML=`<h2>预测与验证　${pair+1} / 3</h2><p class="lead">两箱质量均为 2 kg，最大静摩擦力为 8 N，滑动摩擦力为 6 N。</p><h3>${q.ask}</h3>
+ <div class="stack">${q.choices.map((s,i)=>`<button id="option${i}" onclick="choose(${i})">${s}</button>`).join('')}</div>
+ <textarea id="idea" placeholder="写下判断依据" aria-label="判断依据"></textarea>
+ <button class="primary wide" onclick="testPair()">验证预测</button><div id="response" aria-live="polite"></div>${pair===2?'':'<button class="wide review" onclick="queryLab()">选数据算功 →</button>'}`
+ if(done){setFilm(2,paintPair,2);pairResult()}else paintPair(0)
+}
+function choose(i){
+ guess=i
+ for(let k=0;k<3;k++)$('#option'+k).className=k===i?'selected':''
+}
+function testPair(){
+ const q=tracks[pair],r=$('#idea').value.trim()
+ if(guess<0||!r)return $('#response').textContent='请选择一项并写下判断依据。'
+ save(q.name,q.choices[guess],r,0,guess===q.answer)
+ $('#pairBar').innerHTML=transport();$('#response').textContent='观察两只木箱的速度和位移。'
+ setFilm(2,paintPair);toggleFilm()
+}
+function pairResult(){
+ let q=tracks[pair],m=records.get(q.name)
+ $('#response').innerHTML=`<div class="note ${m.result==='需复核'?'':'good'}">${m.result==='需复核'?'再对照一下。':'预测正确。'}${q.why}</div>
+ <button class="primary wide" onclick="${pair<2?'pair++;compare()':'queryLab()'}">${pair<2?'下一组对照':'自己选数据'} →</button>`
+}
+function paintPair(s){
+ const q=tracks[pair],done=records.has(q.name)
+ let data=[]
+ for(let i=0;i<2;i++){
+ const at=u=>advance({x:0,v:q.initial[i]},q.force[i],u),p=at(s)
+ $('#cart'+i).setAttribute('transform',`translate(${140+140*p.x} 157) scale(.8)`)
+ $('#forces'+i).innerHTML=done?arrow(q.force[i],1,-55,'#114ed4','拉力')+arrow(p.f,-1,-7,'#bc4516','摩擦'):''
+ $('#read'+i).textContent=done?`${p.x.toFixed(2)} m　${p.v.toFixed(2)} m/s`:'等待验证'
+ let dots=''
+ for(let j=0;j<s;j+=.25)dots+=`<circle cx="${140+140*at(j).x}" cy="148" r="4" fill="#088e83"/>`
+ $('#track'+i).innerHTML=dots
+ data.push((q.force[i]-p.f)+' N')
+ }
+ $('#pairData').innerHTML=done?['时间','甲合力','乙合力','打点间隔'].map((name,i)=>`<div><small>${name}</small><span>${[s.toFixed(2)+' s',...data,'0.25 s'][i]}</span></div>`).join(''):''
+ if(done&&s>=2)pairResult()
+}
+
+// Students can request only the measurements they judge useful.
+const evidence=[
+ ['初速度','开始计时时，木箱正在向右滑动，速度为 2 m/s。'],
+ ['接触状态','木箱与地面相对滑动，滑动摩擦力为 6 N。'],
+ ['起点和终点','起点位置 3 m，终点位置 7 m，向右为正。'],
+ ['最大静摩擦力','最大静摩擦力为 8 N。']
+]
+let requested=new Set(),infoDraft=''
+function queryLab(){
+ $('#intro h1').textContent='只知道拉力和时间，能算出功吗？'
+ $('#intro p').textContent='按需调取实验数据，说明你为什么需要它。'
+ cancelAnimationFrame(frame);playing=false
+ $('section').innerHTML=`<div class="pad"><div class="row"><h2>你来选仪器</h2><button class="sub" onclick="go(3)">返回双轨</button></div>
+ <p class="lead">一只 2 kg 木箱在水平地面上受到向右的 6 N 恒定拉力，持续 2 s。求这段时间内拉力做的功。</p>
+ <svg class="graph route" viewBox="0 0 740 175" xmlns:xlink="http://www.w3.org/1999/xlink">${labDefs()}
+ <path d="M0 127H740" stroke="#465c74" stroke-width="5"/>
+ <g transform="translate(180 125) scale(.8)"><use xlink:href="#crate"/>${arrow(6,1,-55,'#114ed4','拉力')}</g>
+ <g id="markers"></g></svg>
+ <h3>选择需要查看的数据</h3><div class="evidence">${evidence.map(([name],i)=>`<button id="data${i}" onclick="requestDatum(${i})">＋　${name}</button>`).join('')}</div></div>`
+ $('aside').innerHTML=`<h2>拉力做了多少功？</h2><p class="lead">可以只看一项数据，也可以组合多项推断。写明你是怎样得到位移的。</p>
+ <form>${fields(['拉力功 / J'])}<textarea aria-label="选择数据的依据" placeholder="我的计算依据" id="basis" required oninput="infoDraft=this.value"></textarea><button class="primary wide">检验计算</button></form><div id="feedback" aria-live="polite"></div>`
+ $('#basis').value=infoDraft
+ for(const i of requested)requestDatum(i)
+ $('form').onsubmit=e=>{
+ e.preventDefault()
+ let r=$('#basis').value.trim()
+ if(!r)return $('#basis').focus()
+ const enough=requested.has(2)||(requested.has(0)&&requested.has(1)),a=values(1)[0],ok=enough&&a===24
+ const chosen=Array.from(requested,i=>evidence[i][0]).join('、')||'未查数据'
+ save('数据选择',chosen+'，'+a+' J',r,records.has('数据选择')?1:0,ok)
+ const tip=!enough?'现在还不能确定这段位移。可以直接测量位置变化，或结合初速度和受力推算。':a===0?'即使合功为零，拉力仍可能做正功。':a===42?'7 m 是终点位置，计算位移还要减去起点位置。':'先求沿拉力方向的位移，再用拉力乘以位移。'
+ $('#feedback').innerHTML=ok?'<div class="note good">拉力做功 6 × (7 − 3) = 24 J。也可以用滑动时的两力平衡推出速度不变，位移为 2 × 2 = 4 m。</div><button class="wide primary" onclick="go(1)">进入测量 →</button>':'<div class="note">'+tip+'</div>'
+ }
+}
+function requestDatum(i){
+ requested.add(i)
+ let el=$('#data'+i);el.textContent='✓ '+evidence[i][1];el.className='selected'
+ if(i===2)$('#markers').innerHTML='<g transform="translate(560 125) scale(.8)" opacity=".55"><use xlink:href="#crate"/></g><path d="M180 136V145H560V136" stroke="#235eea" fill="none" stroke-width="2"/><text x="180" y="167" text-anchor="middle" font-size="18">3 m</text><text x="560" y="167" text-anchor="middle" font-size="18">7 m</text>'
+}
+</script><script>// The measurement trial has its own force schedule, independent of the free lab.
+function reading(s){
+ if(s<1)return {F:8*s,...advance({x:0,v:0},8*s,0)}
+ if(s<2)return {F:10,...advance({x:0,v:0},10,s-1)}
+ return {F:6,...advance({x:1,v:2},6,s-2)}
+}
+function plot(pos){
+ const curve=pos?'M55 170H245Q340 170 435 126L625 38':'M55 170L245 82V60H435V104H625'
+ return `<svg class="graph plot" viewBox="0 0 660 205" onclick="plotTap(event,this)" aria-label="${pos?'位置':'拉力'}随时间变化">
+ <text x="10" y="17">${pos?'位置 / m':'拉力 / N'}</text>
+ ${[0,1,2].map(i=>`<rect x="${55+190*i}" y="26" width="189" height="144" fill="${selected===i?'#dbeaff':'#f3f6fa'}"/><text x="${150+190*i}" y="48" fill="#4064a1" text-anchor="middle">${'ABC'[i]}</text>`).join('')}
+ <path d="M55 25V170H630" stroke="#90a2bd" fill="none"/>${(pos?[1,2,3]:[6,8,10]).map(n=>`<path stroke="#adbed3" stroke-dasharray="4 4" d="M55 ${170-n*(pos?44:11)}h570"/><text x="27" y="${175-n*(pos?44:11)}">${n}</text>`).join('')}
+ <path d="${curve}" stroke="${pos?'#008675':'#235eea'}" stroke-width="4" fill="none"/>
+ ${[0,1,2,3].map(i=>`<text x="${50+i*190}" y="191">${i}</text>`).join('')}<text x="482" y="193">时间 / s</text>
+ <g id="${pos?'pinX':'pinF'}"></g></svg>`
+}
+let why='',markTime=0
+function plotTap(e,el){
+ let pos=(e.clientX-el.getBoundingClientRect().left)*660/el.getBoundingClientRect().width
+ let u=Math.max(0,Math.min(3,(pos-55)/190))
+ if(records.has('选段'))scrub(u)
+ else pick(Math.min(2,Math.floor(u)))
+}
+function pick(i){
+ if(checked)return
+ why=$('#why').value;selected=i;measure()
+}
+function measure(){
+ const open=records.has('选段')
+ $('section').innerHTML=`<div class="pad data"><div class="row"><h2>独立测量记录</h2><small>2 kg　·　初速 0</small></div>
+ <p>最大静摩擦力 8 N，滑动摩擦力 6 N。木箱在 1 s 时改用 10 N 拉力，2 s 时改用 6 N。</p>
+ ${open?`<svg class="graph" viewBox="0 0 740 134" xmlns:xlink="http://www.w3.org/1999/xlink">${labDefs()}
+ <rect width="740" height="134" rx="10" fill="#edf5ff"/><rect y="102" width="740" height="32" fill="#253d5a"/>
+ ${[0,1,2,3].map(k=>`<text x="${130+160*k}" y="125" fill="white" text-anchor="middle" font-size="17">${k} m</text>`).join('')}
+ <g id="measured"><use xlink:href="#crate"/><g id="load"></g></g><text id="reading" y="22" x="720" text-anchor="end" fill="#305479" font-size="17"></text></svg>
+ ${transport()}` :''}
+ ${plot(false)}
+ ${open?plot(true)+'<small>点图定位时刻。蓝点表示拉力，绿点表示位置。</small>':'<div class="note">点击图中的 A、B 或 C 区间。提交理由后，解锁位置图和同步回放。</div>'}</div>`
+ if(open)setFilm(3,paintMeasure,markTime)
+ if(checked)return work()
+ $('aside').innerHTML=`<h2>选出匀速滑动段</h2><p class="lead">哪个区间能直接用拉力大小测出滑动摩擦力？</p>
+ <div class="row flex">${[0,1,2].map(i=>`<button class="${selected===i?'selected':''}" onclick="pick(${i})">${'ABC'[i]} 段</button>`).join('')}</div><label>选择理由</label><textarea id="why" oninput="why=this.value" placeholder="说明木箱是否滑动、合力怎样"></textarea>
+ <div class="stack"><button class="primary" onclick="verify()">${open?'重新判断':'提交并查看位置图'}</button>
+ <button onclick="revealHint()">${help?'继续提示':'需要提示'}</button></div><p id="msg" aria-live="polite"></p>`
+ $('#why').value=why
+}
+function revealHint(){
+ help=Math.min(2,Number(help)+1)
+ $('#msg').textContent=help===1?'匀速滑动时，水平合力是多少？':'还要确保木箱在滑动。先排除位置不变的区间，再比较拉力与滑动摩擦力。'
+}
+function verify(){
+ why=$('#why').value.trim();if(selected<0||!why)return $('#msg').textContent='请选一段并写下理由。'
+ checked=selected===2;save('选段','ABC'[selected],why,+help,checked)
+ markTime=selected;measure();toggleFilm()
+ if(!checked)$('#msg').textContent=selected?'B 段拉力不变，但合力为 4 N。看看位置图的斜率如何变化，再重选。':'A 段位置不变，静摩擦平衡拉力。请重选。'
+}
+function paintMeasure(s){
+ markTime=s
+ const {F,f,x,v}=reading(s)
+ $('#measured').setAttribute('transform',`translate(${130+160*x} 101) scale(.67)`)
+ $('#load').innerHTML=arrow(+F.toFixed(1),1,-55,'#114ed4','拉力')+arrow(+f.toFixed(1),-1,-7,'#bc4516','摩擦')
+ $('#reading').textContent=`${s.toFixed(2)} s　${x.toFixed(2)} m　${v.toFixed(2)} m/s`
+ for(let [id,y,c] of [['#pinF',170-F*11,'#235eea'],['#pinX',170-x*44,'#008675']]){
+ let cx=55+190*s
+ $(id).innerHTML=`<path d="M${cx} 26V170" stroke="${c}" stroke-width="1.5"/><circle cx="${cx}" cy="${y}" r="6" fill="${c}" stroke="white" stroke-width="2"/>`
+ }
+ if(checked&&records.get('木箱做功')?.lastOK&&$('#bars'))paintWork(x)
+}
+function paintWork(x){
+ const j=6*Math.max(0,x-1)
+ $('#bars').innerHTML=`<h3>C 段累计做功</h3><small>拖动回放条比较两力做功，起点为 2 s。</small>
+ <div class="energy"><div style="width:${j*4}%"></div><div style="width:${j*4}%"></div></div>
+ <div class="row"><small>摩擦 −${j.toFixed(1)} J</small><small>合功 0 J</small><small>拉力 +${j.toFixed(1)} J</small></div>`
+}
+function work(){
+ $('aside').innerHTML=`<h2>C 段 · 功的计算</h2><p class="lead">从 2 s 到 3 s，拉力与滑动摩擦力大小均为 6 N。读出这段位移，计算两个力各自做的功。</p>
+ <div class="row flex"><button onclick="scrub(2)">定位起点</button><button onclick="scrub(3)">定位终点</button></div>
+ <form>${fields([...works,'合功 / J'])}<label>如何确定功的正负？</label><textarea required id="wr"></textarea><button class="primary wide">核对结果</button></form><div id="msg" aria-live="polite"></div><div id="bars"></div>`
+ $('form').onsubmit=e=>{
+ e.preventDefault();let a=values(3),ok=match(a,[12,-12,0]),r=$('#wr').value.trim()
+ if(!r)return $('#wr').focus()
+ save('木箱做功',a.join(' / '),r,records.has('木箱做功')?1:0,ok)
+ const tip=a[0]===18?'位置从 1 m 变到 3 m。算功要用两者之差。':a[1]>0?'摩擦力向左，位移向右。再判断摩擦力做功的符号。':a[0]===0?'合力为零时，单个力仍可以做功。先单独看拉力。':'用力乘以该段位移并考虑方向，合功是两项的代数和。'
+ $('#msg').innerHTML=ok?'<div class="note good">正确。位移 2 m。拉力功 +12 J，摩擦功 −12 J，合功为零，动能不变。</div><button class="primary wide" onclick="go(2)">独立挑战 →</button>':'<div class="note">'+tip+'</div>'
+ if(ok)scrub(3);else $('#bars').innerHTML=''
+ }
+}
+</script><script>// Keep attempts in this page only. Never infer reasoning quality from a numeric answer.
+function save(k,a,r,h,ok){
+ if(!records.has(k))records.set(k,{a,r,h,attempts:[]})
+ const entry=records.get(k)
+ entry.attempts.push({answer:a,reason:r,hint:h,correct:ok})
+ entry.lastOK=ok
+ entry.result=ok===undefined?'待自评':!ok?'需复核':entry.attempts[0].correct&&!entry.h?'首次答对':'辅助完成'
+}
+function report(){
+ const log=$('#log')
+ log.textContent=records.size?'本页记录，刷新后清空。只自动核对选项与数值，理由需自评。':'完成预测或提交答案后，这里会保留首次作答。'
+ for(let [k,m] of records){
+ let el=document.createElement('div');el.className='note'+(m.lastOK?' good':'')
+ el.textContent=k+' · '+m.result+'　首次提示等级 '+m.h+'\n首次答案　'+m.a+'\n依据　'+m.r
+ if(m.attempts.length>1)el.textContent+='\n最近一次　'+m.attempts.at(-1).answer+'　共 '+m.attempts.length+' 次'
+ log.append(el)
+ }
+ $('dialog').showModal()
+}
+function downloadLog(){
+ let a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.fromEntries(records),null,2)],{type:'application/json'}))
+ a.download='physics-practice.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+function fields(labels){return labels.map((s,i)=>`<label class="row">${s}<input required type="number" step="any" id="n${i}"></label>`).join('')}
+const works=['拉力功 / J','摩擦力功 / J']
+function values(n){return Array.from({length:n},(_,i)=>+$('#n'+i).value)}
+function match(a,b){return b.every((v,i)=>Math.abs(a[i]-v)<1e-7)}
+const cases=[
+ {name:'行李箱',m:3,peak:12,pull:9,d:4,v:null,color:'#2570cc',text:'在机场水平地面上拖动没有滚轮的行李箱'},
+ {name:'器材箱',m:5,peak:15,pull:10,d:6,v:4,color:'#078373',text:'在水平仓库地面上拖动器材箱'},
+ {name:'雪橇',m:20,peak:50,pull:30,d:8,v:null,color:'#b75323',text:'在水平雪地上拖动载货雪橇'}
+]
+let round=0
+function keyFor(i){return cases[round].name+' · '+['受力','做功','信息充分性'][i]}
+function answers(q){
+ const a=q.pull/q.m,w=q.pull*q.d
+ return [a/10,w,-w,-a,q.v===null?null:q.v*q.v/(2*a)]
+}
+function cargo(q){
+ return `<g fill="${q.color}" stroke="#163558" stroke-width="2.5" stroke-linejoin="round">
+ ${q.name==='雪橇'?'<path d="M-48-14H43L54-24M-27-14V0M26-14V0M-52 0H41Q62 0 62-20" fill="none" stroke-width="6"/><rect x="-40" y="-69" width="80" height="52" rx="5"/>':'<path d="M-15-64V-77H15V-64" stroke-width="6" fill="none"/><rect x="-43" y="-65" width="86" height="64" rx="9"/><path d="M-30-64V-1M30-64V-1" stroke="#ffffff" opacity=".48" stroke-width="5"/>'}
+ <text y="${q.name==='雪橇'?-37:-27}" font-size="17" font-weight="bold" fill="white" stroke="none" text-anchor="middle">${q.m} kg</text></g>`
+}
+function diagram(q){
+ return `<svg class="graph route" viewBox="0 0 740 198" role="img" aria-label="匀速段及松手后阶段示意">
+ <path d="M0 126H740" stroke="#94afc6" stroke-width="5"/>
+ <path d="M95 148H440M95 140V156M440 140V156" stroke="#2661d8" stroke-width="2"/>
+ <path d="M440 25V126" stroke="#b85624" stroke-dasharray="5 4" stroke-width="2"/>
+ <g transform="translate(95 124)">${cargo(q)}</g><g transform="translate(440 124)" opacity=".5">${cargo(q)}</g>
+ <path d="M162 90H326L312 82M326 90L312 98" stroke="#225de8" fill="none" stroke-width="4"/>
+ <g text-anchor="middle" font-size="19" fill="#284662"><text x="244" y="70">拉力 ${q.pull} N</text><text x="440" y="22">松手</text><text x="267" y="180">匀速滑动 ${q.d} m</text><text x="585" y="180">停止距离 ？</text><text x="597" y="79">${q.v===null?'松手后继续滑动':'松手速度 '+q.v+' m/s'}</text></g></svg>`
+}
+function challenge(){
+ let q=cases[round]
+ $('#intro h1').textContent='换个情境，试试'+q.name
+ $('section').innerHTML=`<div class="pad"><div class="row flex tabs">${cases.map((item,i)=>`<button class="${i===round?'selected':''}" onclick="round=${i};challenge()">${item.name}</button>`).join('')}</div>
+ <p class="prompt">${q.text}，总质量为 ${q.m} kg。向右拉动时水平拉力的启动峰值是 ${q.peak} N，随后保持 ${q.pull} N，匀速滑动 ${q.d} m 后松手。${q.v?'松手瞬间速度为 '+q.v+' m/s。':''}整个水平面粗糙程度相同，忽略空气阻力。</p>
+ ${diagram(q)}
+ <form><div class="answers">${fields(['动摩擦因数','匀速段拉力功 / J','匀速段摩擦功 / J','松手后滑动时加速度 / (m/s²)'])}</div>
+ <h3>能唯一确定松手后的停止距离吗？</h3>
+ <div class="row choices"><label><input required type="radio" name="stop" value="能" onchange="distanceChoice(true)"> 能</label><label><input type="radio" name="stop" value="不能" onchange="distanceChoice(false)"> 不能</label>
+ <label id="stopField" hidden>距离 / m <input type="number" id="stopValue" step="any"></label></div>
+ <textarea id="proof" aria-label="解题依据" required placeholder="说明受力、做功和停止距离的判断依据"></textarea><button class="primary wide">提交整题</button></form></div>`
+ $('aside').innerHTML='<h2>独立作答　'+(round+1)+' / 3</h2><p class="lead">本题不提供提示。整题提交后，分别核对受力、做功和条件是否充分。文字理由请自行对照。</p><div class="note">向右为正方向<br>g = 10 m/s²<br>非整数结果可保留两位小数</div>'
+ $('form').onsubmit=e=>{
+ e.preventDefault();let a=values(4),z=$('input:checked').value,r=$('#proof').value.trim()
+ if(!r)return $('#proof').focus()
+ let [mu,w,nw,acc,dist]=answers(q)
+ const correct=(x,y)=>Math.abs(x-y)<.005000001
+ const results=[
+ [a[0]+'，'+a[3]+' m/s²',correct(a[0],mu)&&correct(a[3],acc),`匀速时滑动摩擦力为 ${q.pull} N。动摩擦因数为 ${q.pull} ÷ ${q.m*10} = ${mu}。松手后只有摩擦力沿水平方向作用，a = ${acc} m/s²。`],
+ [a[1]+' J，'+a[2]+' J',correct(a[1],w)&&correct(a[2],nw),`取匀速段的 ${q.d} m。拉力功为 +${w} J，摩擦功为 −${w} J，两者相加为零。`],
+ [z+(z==='能'?'，'+$('#stopValue').value+' m':''),dist===null?z==='不能':z==='能'&&correct(+$('#stopValue').value,dist),dist===null?'缺少松手速度，不能唯一确定停止距离。试试下方的速度滑块。':`已知松手速度。停止距离为 ${q.v}² ÷ (2 × ${-acc}) = ${dist} m。`]]
+ $('aside').innerHTML='<h2>核对答案</h2>'+results.map(([value,ok,s],i)=>{
+ save(keyFor(i),value,r,0,ok)
+ return `<div class="note ${ok?'good':''}"><h3>${['受力','做功','信息充分性'][i]} · ${ok?'正确':'再想想'}</h3>${s}</div>`
+ }).join('')+(dist===null?`<label class="row">假设松手速度<b id="tryV"></b></label><input aria-label="假设松手速度" type="range" min="1" max="6" value="2" step=".5" oninput="coast(+this.value)"><div id="coast"></div>`:'')+
+ `<button class="primary wide" onclick="${round<2?'round++;challenge()':'report()'}">${round<2?'换个情境再测 →':'查看练习记录'}</button><button class="wide review" onclick="go(${results[0][1]?1:3})">回到${results[0][1]?'测量与解释':'双轨对照'}</button>`
+ if(dist===null)coast(2)
+ $('aside').scrollIntoView({block:'nearest'})
+ }
+}
+function distanceChoice(show){
+ $('#stopField').hidden=!show;$('#stopValue').required=show
+}
+function coast(v){
+ const q=cases[round],d=v*v*q.m/(2*q.pull)
+ $('#tryV').textContent=v+' m/s'
+ $('#coast').innerHTML=`<svg viewBox="0 0 330 95" class="graph"><path d="M35 61H295" stroke="#aabacd" stroke-width="3"/><g transform="translate(${35+260*d/12} 60) scale(.5)">${cargo(q)}</g><path d="M35 65h${260*d/12}" stroke="#008675" stroke-width="5"/><text y="86" x="35">0</text><text y="86" x="275">12 m</text></svg><p>停止距离为 <b>${d.toFixed(2)} m</b>。改变假设速度，原题给出的拉力与位移仍然成立。</p>`
+}
+const boxTask=samples.find(q=>q.id==='local-box'),bagTask=samples.find(q=>q.id==='local-bag')
+const unit={phase:0,trials:new Map(),pull:6,speed:0}
+const targets=[[0,6],[0,8],[0,9],[2,6]]
+function guide(){
+ const p=unit.phase
+ $('#intro').innerHTML='<h1>'+(p<2?'为什么拉了木箱，它却不动？':'换成行李箱，你的判断还成立吗？')+'</h1><p>'+['先预测','动手验证','独立变式','核对结果'].map((s,i)=>i===p?'<b>'+s+'</b>':s).join('　→　')+'</p>'
+ if(p===1)return trialView()
+ const q=p===0?boxTask:bagTask
+ $('section').innerHTML=(p===0?'<div class="scene">'+stage()+'</div>':'')+'<div class="pad"><h2>'+q.title+'</h2><p class="prompt">'+q.stem+'</p></div>'
+ if(!p){
+  $('#box').setAttribute('transform','translate(180 278)')
+  $('#vectors').innerHTML=arrow(6,1,-55,'#114ed4','拉力')
+ }
+ if(p===3){
+  $('aside').innerHTML='<h2>独立变式 · '+(unit.result.every(Boolean)?'两问均正确':'再看初始状态')+'</h2>'+feedback(q,unit.result)+
+  '<p>对照你的理由，检查是否区分了静止和滑动。文字理由由你自评。</p><button class="primary wide" onclick="report()">查看练习记录</button><button class="wide review" onclick="unit.phase=2;guide()">重做变式</button><button class="wide review" onclick="unit.phase=1;guide()">回看实验</button>'
+  return
+ }
+ $('aside').innerHTML='<h2>'+(p?'独立作答 · 无提示':'先猜一猜')+'</h2><form>'+q.steps.map((s,i)=>'<h3>'+s.prompt+'</h3>'+s.options.map((o,j)=>'<label><input required type="radio" name="choice'+i+'" value="'+j+'"> '+o+'</label>').join('')).join('')+
+ '<textarea required id="basisUnit" aria-label="判断依据" placeholder="写下两次判断的依据"></textarea><button class="primary wide">'+(p?'提交两问':'保存预测，开始实验 →')+'</button></form>'
+ $('form').onsubmit=e=>{
+  e.preventDefault()
+  const reason=$('#basisUnit').value.trim()
+  if(!reason)return $('#basisUnit').focus()
+  const choices=q.steps.map((_,i)=>Number(e.target.elements['choice'+i].value))
+  const result=q.steps.map((s,i)=>choices[i]===s.answer)
+  if(!p)unit.prediction={result}
+  else unit.result=result
+  q.steps.forEach((s,i)=>save(q.title+(i?' · 滑动':' · 静止'),s.options[choices[i]],reason,0,p?result[i]:undefined))
+  unit.phase++;guide()
+ }
+}
+function feedback(q,result){
+ return q.steps.map((s,i)=>'<div class="note '+(result[i]?'good':'')+'">'+(i?'滑动':'静止')+' · '+(result[i]?'正确':'需复核')+'<br>你的选择：'+records.get(q.title+(i?' · 滑动':' · 静止')).attempts.at(-1).answer+'<br>'+s.explanation+'</div>').join('')
+}
+function trialView(){
+ $('section').innerHTML='<div class="scene">'+stage()+'</div><div class="pad"><div class="row"><h2>每次从起点观察 1 秒</h2><b id="trialForce"></b></div><div class="row flex"><button id="restTrial" onclick="setTrial(0,unit.pull)">从静止开始</button><button id="movingTrial" onclick="setTrial(2,unit.pull)">向右滑动 2 m/s</button></div><input aria-label="实验拉力" type="range" id="trialPull" min="0" max="12" step="0.5" oninput="setTrial(unit.speed,+this.value)"><div class="row muted"><small>0 N</small><small>6 N</small><small>12 N</small></div><button class="primary wide" onclick="runTrial()">运行实验</button><div id="outcome" aria-live="polite"></div></div>'
+ setTrial(unit.speed,unit.pull)
+ trialList()
+}
+function setTrial(v,f){
+ cancelAnimationFrame(frame)
+ unit.speed=v;unit.pull=f
+ $('#trialPull').value=f
+ $('#trialForce').textContent=f+' N'
+ $('#restTrial').className=v?'':'selected'
+ $('#movingTrial').className=v?'selected':''
+ $('#box').setAttribute('transform','translate(180 278)')
+ $('#vectors').innerHTML=arrow(f,1,-55,'#114ed4','拉力')
+ $('#outcome').textContent=''
+}
+function trialList(){
+ const done=targets.every(([v,f])=>unit.trials.has(v+':'+f))
+ if(done)boxTask.steps.forEach((_,i)=>{
+  const entry=records.get(boxTask.title+(i?' · 滑动':' · 静止'))
+  const ok=unit.prediction.result[i]
+  entry.attempts[0].correct=entry.lastOK=ok
+  entry.result=ok?'预测正确':'预测有误'
+ })
+ $('aside').innerHTML='<h2>对照记录</h2><p>调节拉力或点选下列条件，再运行实验。比较四次结果。</p><div class="stack">'+targets.map(([v,f])=>{
+  const r=unit.trials.get(v+':'+f)
+  return '<button onclick="setTrial('+v+','+f+')">'+(r?'✓ ':'○ ')+(v?'滑动':'静止')+' · '+f+' N'+(r?'　'+r.v.toFixed(2)+' m/s':'')+'</button>'
+ }).join('')+'</div><small>最大静摩擦力 8 N · 滑动摩擦力 6 N</small>'+
+ (done?'<hr><h2>回看预测</h2>'+feedback(boxTask,unit.prediction.result)+'<p>8 N 时仍能平衡。超过 8 N 才起滑，此后摩擦力变为 6 N。</p><button class="primary wide" onclick="unit.phase=2;guide()">独立完成变式 →</button>':'')
+}
+function runTrial(){
+ cancelAnimationFrame(frame)
+ const {speed:v,pull:f}=unit,start=performance.now()
+ $('#outcome').textContent='观察中…'
+ function animate(now){
+  const elapsed=Math.min(1,Math.max(0,(now-start)/1000))
+  const r=advance({x:0,v},f,elapsed)
+  $('#box').setAttribute('transform','translate('+(180+60*r.x)+' 278)')
+  $('#vectors').innerHTML=arrow(f,1,-55,'#114ed4','拉力')+arrow(r.f,-1,-7,'#bc4516','摩擦')
+  if(elapsed<1){frame=requestAnimationFrame(animate);return}
+  const why=!r.v?(v?'已减速至停止，之后保持静止。':f===8?'恰好达到静摩擦上限，仍然静止。':'水平合力为零，保持静止。'):!v?'拉力超过上限，木箱起滑。':r.a===0?'合力为零，保持原速度。':r.a>0?'拉力大于滑动摩擦力，向右加速。':'滑动摩擦力更大，木箱减速。'
+  $('#outcome').innerHTML='<div class="note">'+why+'<br>1 秒末速度 '+r.v.toFixed(2)+' m/s · 摩擦力大小 '+r.f+' N · 水平合力 '+(f-r.f)+' N（向右为正）</div>'
+  unit.trials.set(v+':'+f,r)
+  trialList()
+ }
+ frame=requestAnimationFrame(animate)
+}
+go(4)
+</script></body></html>

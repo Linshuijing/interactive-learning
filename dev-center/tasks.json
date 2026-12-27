@@ -1,0 +1,475 @@
+[
+  {
+    "id": "PHY-01",
+    "title": "木箱实验与分步练习",
+    "status": "已验收",
+    "session": "原型主会话",
+    "model": "Codex",
+    "scope": "motion.js、lab.html、bank.js",
+    "check": "验证静摩擦临界值、停止距离和首次作答记录。",
+    "learn": "如何把运动方程和教学流程分开",
+    "note": "原型技术基线通过，未包含整站体验验收。",
+    "dep": ""
+  },
+  {
+    "id": "DEV-02",
+    "title": "核对题库与测试基线",
+    "status": "已验收",
+    "session": "OpenCode · DEV-02",
+    "model": "bailian-token-plan/qwen3.8-flash",
+    "scope": "只读 catalog.js、research.js、bank.js",
+    "check": "在 Node vm 中统计题量与 skill 覆盖率，复跑测试。",
+    "learn": "研究索引与可练题的区别",
+    "note": "OpenCode 已回传，主 Codex 独立复核。10 道原创题，25 条索引，索引均无 skill。原有测试 19/19 通过，无文件改动。",
+    "dep": ""
+  },
+  {
+    "id": "DEV-01",
+    "title": "搭建项目开发中心",
+    "status": "已验收",
+    "session": "主会话",
+    "model": "Codex",
+    "scope": "dev-center/",
+    "check": "检查筛选、复制、状态保存、自动同步、交接和验收证据。",
+    "learn": "本地服务如何同步多个窗口",
+    "note": "????????????????????????DEV-02 ??????????????",
+    "dep": "",
+    "history": [
+      {
+        "status": "待验收",
+        "session": "主会话",
+        "note": "等待使用者体验看板。"
+      },
+      {
+        "status": "待验收",
+        "session": "主会话",
+        "note": "主会话已检查页面布局、任务筛选和详情。等待产品体验。",
+        "at": "2026-12-26T05:14:49.719Z"
+      },
+      {
+        "status": "待验收",
+        "session": "主会话",
+        "note": "????????????????????????DEV-02 ??????????????",
+        "at": "2026-12-26T05:15:11.918Z"
+      }
+    ],
+    "at": "2026-12-26T10:39:51.300Z"
+  },
+  {
+    "id": "ARC-01",
+    "title": "确定学习单元与分类关系",
+    "status": "已验收",
+    "session": "主会话",
+    "model": "Codex",
+    "scope": "docs/learning-model.md",
+    "check": "用静摩擦力和传送带各举一例，验证多知识点、模型、方法关联及实验复用。",
+    "learn": "为什么多对多关系需要稳定 ID",
+    "note": "用户确认问题驱动入口，知识点与模型导航，后续由 AI 个性化调度。",
+    "dep": "",
+    "history": [
+      {
+        "status": "待决策",
+        "session": "主会话",
+        "note": "请先决定是否采用学习单元串联实验和练习。"
+      },
+      {
+        "status": "待决策",
+        "session": "主会话",
+        "note": "请先决定是否采用学习单元串联实验和练习。",
+        "at": "2026-12-26T05:16:22.737Z"
+      },
+      {
+        "status": "待验收",
+        "session": "主会话",
+        "note": "评审稿见 docs/learning-model.md。木箱验证临界值，传送带验证相对运动与实验复用。20 项测试通过。待确认按目标组织单元、三类标签多选。",
+        "at": "2026-12-26T05:41:06.714Z"
+      }
+    ],
+    "at": "2026-12-26T06:30:27.555537+00:00"
+  },
+  {
+    "id": "DAT-01",
+    "title": "整理原创练习映射",
+    "status": "已验收",
+    "session": "OpenCode · DAT-01",
+    "model": "bailian-token-plan/qwen3.8-flash",
+    "scope": "docs/sample-map.json",
+    "check": "按已确认的学习契约映射 10 道原创题，ID 唯一，不改原题。",
+    "learn": "如何验证数据迁移",
+    "note": "OpenCode 回传，主会话逐题复核并修正行李箱和松手木箱标签。10/10 题，2 题归入判断起滑，8 题待编排。node --test 21/21 通过。",
+    "dep": "ARC-01",
+    "history": [
+      {
+        "status": "待开始",
+        "session": "未分配",
+        "note": ""
+      },
+      {
+        "status": "开发中",
+        "session": "OpenCode · DAT-01",
+        "note": "只读生成映射，由主会话复验后写入。",
+        "at": "2026-12-26T06:30:27.555742+00:00"
+      }
+    ],
+    "at": "2026-12-26T06:32:40.586Z"
+  },
+  {
+    "id": "LAB-01",
+    "title": "验证静摩擦力学习单元",
+    "status": "待验收",
+    "session": "主会话",
+    "model": "Codex",
+    "scope": "lab.html、lab.js、lesson.js、school.js、style.css、flow.test.js、demo.html",
+    "check": "用同一实验完成预测、调节拉力、反馈、无提示变式，验证 8 N 临界状态。",
+    "learn": "状态转换与边界测试",
+    "note": "主会话技术验收通过。浏览器实测四组速度 0、0、1.5、2 m/s，变式重做保留首答。node --test 22/22。等待学生体验反馈，刷新恢复留给 REC-01。",
+    "dep": "DAT-01",
+    "history": [
+      {
+        "status": "待开始",
+        "session": "未分配",
+        "note": ""
+      },
+      {
+        "status": "开发中",
+        "session": "主会话",
+        "note": "复用原创题与木箱引擎，验证临界状态和独立迁移。",
+        "at": "2026-12-26T09:23:28.818Z"
+      }
+    ],
+    "at": "2026-12-26T09:25:26.723Z"
+  },
+  {
+    "id": "REC-01",
+    "title": "统一实验记录与复习",
+    "status": "待开始",
+    "session": "未分配",
+    "model": "Codex",
+    "scope": "school.js、bank.js、lesson.js",
+    "check": "区分历史和待复习，重练不覆盖上次完成结论，实验刷新后可恢复。",
+    "learn": "作答事件与掌握状态的区别",
+    "note": "",
+    "dep": "LAB-01"
+  },
+  {
+    "id": "AI-01",
+    "title": "设计 AI 教师的干预条件",
+    "status": "待开始",
+    "session": "未分配",
+    "model": "Codex",
+    "scope": "docs/tutor.md",
+    "check": "用两次误判静摩擦力的例子说明何时提示、何时切换实验，离线验证。",
+    "learn": "如何限制 Agent 的工具权限",
+    "note": "",
+    "dep": "REC-01"
+  },
+  {
+    "id": "SRC-01",
+    "title": "山东物理历年真题与解析索引",
+    "status": "已验收",
+    "session": "OpenCode · SRC-01 + 主会话",
+    "model": "bailian-token-plan/qwen3.8-flash + Codex",
+    "scope": "docs/shandong-papers.html",
+    "check": "核对七年题号、解析入口与抽样配图。",
+    "learn": "区分参考解析与官方评分细则",
+    "note": "2020—2026 共 126 个题号链接。每年抽查一题及一张配图。2026 第 13 题读图有分歧，索引已标注。仅验收索引。",
+    "dep": "",
+    "at": "2026-12-26T09:40:32.993Z"
+  },
+  {
+    "id": "SRC-02",
+    "title": "七年真题分类与诊断选题",
+    "status": "待验收",
+    "session": "OpenCode · SRC-02 + 主会话",
+    "model": "Qwen3.8-Flash + Codex",
+    "scope": "docs/shandong-index.json、shandong-review.md、shandong-papers.html",
+    "check": "126 个唯一题号及链接，核对模块统计和短测。",
+    "learn": "用实际解题任务分类，避免按题目背景误判。",
+    "note": "初标 126 题，六处分类分歧已复核。84 题有单题分值，42 题待核。答案尚未全面审校。短测 6 题待教师试用。",
+    "dep": "SRC-01",
+    "at": "2026-12-26T09:46:47.312Z"
+  },
+  {
+    "id": "SRC-03",
+    "title": "核对六题与七年卷面分值",
+    "scope": "docs/shandong-index.json、docs/shandong-review.md",
+    "check": "每年 100 分，短测逐题复算并核图",
+    "note": "GitHub deekur/gaokaophysics 与快易知解析疑似同源。主会话复算六题，补全 42 个分值。其余 120 题未逐题审校。",
+    "status": "已验收",
+    "dep": "SRC-01",
+    "model": "Qwen3.8-Flash + Codex",
+    "session": "OpenCode · SRC-03 + 主会话",
+    "learn": "分开核对内容与作答流程",
+    "at": "2026-12-26T09:54:47.376Z"
+  },
+  {
+    "id": "DIA-01",
+    "title": "高三短测与教师答疑台",
+    "scope": "checkup.html、quiz.js、dev-center/teacher.html、classroom.js、server.js",
+    "check": "验证交卷、跳题、重做、优先级及窄屏",
+    "note": "已取消手动清单。学生交卷自动同步，教师按题回复并标记已讲解。本机双端浏览器联调通过，27 项测试通过。尚未启用异地访问和身份认证。",
+    "status": "待验收",
+    "dep": "SRC-03",
+    "model": "Codex",
+    "session": "主会话",
+    "learn": "分开核对内容与作答流程",
+    "at": "2026-12-26T10:36:54.907Z"
+  },
+  {
+    "id": "DIA-02",
+    "title": "针对重练与同题对比",
+    "status": "待验收",
+    "session": "主会话",
+    "model": "Codex",
+    "scope": "checkup.html、quiz.js、dev-center/teacher.html、classroom.js",
+    "check": "重练保留首答，教师只统计所选题，讲解时间早于新提交才标注讲解后。",
+    "note": "已实测 6 题缩至 2 题、讲解后 D → B，29 项测试通过。账号及跨设备功能留到部署阶段。",
+    "dep": "SRC-03",
+    "at": "2026-12-26T11:02:05.925Z"
+  },
+  {
+    "id": "DIA-03",
+    "title": "山东真题改编练习扩至 24 题",
+    "status": "待验收",
+    "session": "主会话 + OpenCode",
+    "model": "Codex / Qwen3.8 Flash",
+    "scope": "quiz.js、checkup.html、school.js、师生端与测试",
+    "check": "切换四组并刷新，草稿独立。按组交卷、提问、重练，旧卷仍为六题。",
+    "note": "新增 18 道单选，OpenCode 并行核验其中 6 题，主会话复算 18 题。31 项测试通过，实测教师端收到新组 6/6 和一次提问。另 102 题仍为索引。",
+    "dep": "DIA-02",
+    "at": "2026-12-26T11:25:00.903Z"
+  },
+  {
+    "id": "ARC-02",
+    "title": "高中物理知识体系与真题导航",
+    "status": "待验收",
+    "session": "主会话 + OpenCode",
+    "model": "Codex / Qwen3.8 Flash",
+    "scope": "curriculum.js、knowledge.html、学生端入口与真题定位、测试",
+    "check": "按专题和课程查看同一单元，检索传送带或 2023-6，核对前置知识、实验和题目定位。",
+    "note": "9 个复习专题共 70 单元，选修拓展 11 单元，21 项必做实验操作要点。126 题已关联，24 题站内可练。OpenCode 交叉核查 24 题。",
+    "dep": "ARC-01",
+    "at": "2026-12-26T11:54:11.984Z"
+  },
+  {
+    "id": "DIA-04",
+    "title": "学生错题复习、跨卷答疑与换题验证",
+    "status": "待验收",
+    "session": "主会话",
+    "model": "Codex",
+    "scope": "首页、知识页、题库、短测、复习记录、教师端及本地接口",
+    "check": "单题不覆盖整组草稿。跨卷回复能在原错题下查看，关联题首次完整作答结果在师生两端一致。",
+    "note": "已隔离实测三次交卷、旧卷答疑和半衰期换题。7 对关联题按解题方法匹配。全套 40 项测试通过。视觉改版、账号和跨设备后置。",
+    "dep": "ARC-02",
+    "at": "2026-12-26T12:23:41.539Z"
+  },
+  {
+    "id": "DIA-05",
+    "title": "多选、实验分空和计算题过程判分",
+    "status": "待验收",
+    "session": "主会话 + OpenCode",
+    "model": "Codex / Qwen3.8 Flash",
+    "scope": "grading.js、quiz.js、师生端、学习记录、测试与 docs/grading.md",
+    "check": "混合卷选择 A，实验填 B、204.0、A，计算填 60 和 1414 并写过程。教师给 3 分后检查总分从 10 到 13。",
+    "note": "新增 2023 山东第 9、13、15 题，站内可练 27 题。混合卷已隔离实测，45 项测试通过，包含 OpenCode 回传的 24 个判题用例。过程分为站内练习规则。",
+    "dep": "DIA-04",
+    "at": "2026-12-26T13:29:51.518Z"
+  },
+  {
+    "id": "LIB-01",
+    "title": "文章目录与知识单元",
+    "status": "待验收",
+    "session": "主会话",
+    "model": "Codex",
+    "scope": "curriculum.js、readings.js",
+    "check": "在目录中展开运动学和电磁学，阅读各单元并返回课程地图。",
+    "note": "保留 70 个核心单元与 11 个选学单元。每个单元已写问题、讲解和例子。",
+    "learn": "在目录中展开运动学和电磁学，阅读各单元并返回课程地图。",
+    "dep": "",
+    "at": "2026-12-26T16:29:56.262Z"
+  },
+  {
+    "id": "LIB-02",
+    "title": "文库阅读、搜索和移动端",
+    "status": "待验收",
+    "session": "主会话",
+    "model": "Codex",
+    "scope": "library.html、library.js、library.css",
+    "check": "搜索中间时刻，展开自测，收藏并写笔记，刷新后检查。",
+    "note": "桌面章节树与页内目录，窄屏抽屉。375 像素下抽查 13 页未见横向溢出。",
+    "learn": "搜索中间时刻，展开自测，收藏并写笔记，刷新后检查。",
+    "dep": "LIB-01",
+    "at": "2026-12-26T16:29:56.277Z"
+  },
+  {
+    "id": "LIB-03",
+    "title": "运动学样板章节",
+    "status": "待验收",
+    "session": "主会话",
+    "model": "Codex",
+    "scope": "chapters.js",
+    "check": "读中间时刻与中间位置、木板过点、公交车进站，检查推导和变式。",
+    "note": "7 篇单元短讲，14 篇含自测的精讲。两道山东题支持直接练习。",
+    "learn": "读中间时刻与中间位置、木板过点、公交车进站，检查推导和变式。",
+    "dep": "LIB-02",
+    "at": "2026-12-26T16:29:56.278Z"
+  },
+  {
+    "id": "LIB-04",
+    "title": "全册短讲、实验与专题",
+    "status": "开发中",
+    "session": "主会话 + OpenCode",
+    "model": "Codex / Qwen3.8 Flash",
+    "scope": "guides.js、guide-figures.js、library.js、curriculum.js、cases.js、experiments.js 等",
+    "check": "对照原卷复算，检查模型适用条件、错因和撤去提示后的独立变式。全册不可按篇数直接验收。",
+    "note": "力与运动、能量与动量、万有引力三章，以及电场叠加、热力学第一定律，累计 21 篇重写讲义，涉及 25 道不同的山东原题。按下方任务分项验收，其余内容仍在建设。",
+    "learn": "先看摩擦力的三种同速状态，再看缺口圆环、等压与等容路径。验收入口见文库面板。",
+    "dep": "LIB-03",
+    "at": "2026-12-27T05:57:00.722Z",
+    "history": [
+      {
+        "at": "2026-12-26T16:29:56.278Z",
+        "note": "81 篇短讲、21 篇实验手册、8 篇方法与专题。其余章节尚未全部扩写至运动学精讲深度。",
+        "status": "待验收",
+        "session": "主会话 + OpenCode"
+      },
+      {
+        "status": "待验收",
+        "at": "2026-12-26T21:11:53.398Z",
+        "note": "81 个单元均有进阶案例或配套精讲。74 组新案例、14 篇运动学精讲、21 个实验图示和自测、14 篇数学与方法专题。OpenCode 提供案例素材，主会话复算及改写。正文深度因主题而异。",
+        "session": "主会话 + OpenCode"
+      },
+      {
+        "status": "开发中",
+        "session": "主会话 + OpenCode",
+        "note": "用户反馈正文太短，未通过内容验收。已核阅 GitHub 教参、课件、教材与真题校勘项目，详见 /sources.html。尚未批量改写讲义。",
+        "at": "2026-12-27T01:54:43.263Z"
+      }
+    ]
+  },
+  {
+    "id": "LIB-05",
+    "title": "题库关联、复习与模型统计",
+    "status": "待验收",
+    "session": "主会话 + OpenCode",
+    "model": "Codex / Qwen3.8 Flash",
+    "scope": "exam.html、exam.js、exam-core.js、paper-models.js、dev-center/exams.js、tools/import_papers.py",
+    "check": "按年份打开原卷，检查限时模考和错题复习。对实验题先自评，再到教师端批阅，返回学生端查看更新。",
+    "note": "7 套 126 道原题、24 个主模型，另有 27 道改编。84 道选择题双源核键，14 道实验和 28 道计算采用自评与教师批阅。隔离环境实测 4 分自评被老师 5 分覆盖。原卷缓存不入库。",
+    "learn": "按年份打开原卷，检查限时模考和错题复习。对实验题先自评，再到教师端批阅，返回学生端查看更新。",
+    "dep": "LIB-04",
+    "at": "2026-12-26T21:11:53.405Z",
+    "history": [
+      {
+        "at": "2026-12-26T16:29:56.278Z",
+        "note": "126 题索引，27 题可练。模型统计区分完整作答、答对、待复习。未新增可练题。",
+        "status": "待验收",
+        "session": "主会话"
+      }
+    ]
+  },
+  {
+    "id": "LIB-06",
+    "title": "模型归类与可视化共创",
+    "status": "待决策",
+    "session": "主会话",
+    "model": "Codex",
+    "scope": "topics.js",
+    "check": "从模型目录选择分段匀变速，比较木板题和公交车题。",
+    "note": "原卷已按 24 个主模型归类，原有 11 组改编练习保留。具体交互可视化待共同设计。",
+    "learn": "从模型目录选择分段匀变速，比较木板题和公交车题。",
+    "dep": "LIB-05",
+    "at": "2026-12-26T16:29:56.278Z"
+  },
+  {
+    "id": "LIB-07",
+    "title": "本机检查与上线准备",
+    "status": "待开始",
+    "session": "主会话",
+    "model": "Codex",
+    "scope": "dev-center/preflight.js",
+    "check": "启动服务后运行 node dev-center/preflight.js，核对师生入口及访问边界。",
+    "note": "仅完成本机检查。正式账号、跨设备同步与部署留到部署阶段，当前服务不能对公网开放。",
+    "learn": "启动服务后运行 node dev-center/preflight.js，核对师生入口及访问边界。",
+    "dep": "LIB-06",
+    "at": "2026-12-26T16:29:56.278Z"
+  },
+  {
+    "id": "HW-01",
+    "title": "学生拍题、交手写作答与教师收件箱",
+    "session": "主会话",
+    "model": "Codex",
+    "status": "待验收",
+    "scope": "dev-center/photos.js、upload.js、inbox.js、师生首页、原卷入口",
+    "note": "本机隔离浏览器已验证 1 张题目、2 张作答、留言、教师查看与已读持久化。临时手机入口仅回环验证，实际手机与网络环境未验证。",
+    "learn": "原卷传题号，自带题传照片。手机入口只有上传权限，无权浏览作业。",
+    "check": "老师打开收件箱。学生拍照或选择图片，提交后等待 5 秒，老师可对照查看并放大。",
+    "dep": "",
+    "at": "2026-12-27T01:54:43.263Z"
+  },
+  {
+    "id": "TEXT-01",
+    "title": "力与运动 · 八节讲义",
+    "status": "待验收",
+    "session": "主会话 + OpenCode",
+    "model": "Codex / Qwen3.8 Flash",
+    "scope": "guides.js、guide-figures.js、library.js、library.test.js",
+    "note": "从重力与弹力到圆周运动。10 道原题含两道实验。OpenCode 参与力学数值复算。",
+    "check": "说出带与块同速时摩擦向左、向右和为零各需什么条件。改拉上块，独立算出临界拉力 10 N。",
+    "learn": "说出带与块同速时摩擦向左、向右和为零各需什么条件。改拉上块，独立算出临界拉力 10 N。",
+    "dep": "",
+    "at": "2026-12-27T03:14:56.256Z"
+  },
+  {
+    "id": "TEXT-02",
+    "title": "电场叠加 · 缺口圆环",
+    "status": "待验收",
+    "session": "主会话",
+    "model": "Codex",
+    "scope": "guides.js、guide-figures.js、library.js、library.test.js",
+    "note": "2022 山东第 3 题，拆开矢量和、取走电荷与补偿电荷。",
+    "check": "把补偿电荷移到右侧 3R，独立判断正负和电荷量，再说出拿走它时电子初加速度方向。",
+    "learn": "把补偿电荷移到右侧 3R，独立判断正负和电荷量，再说出拿走它时电子初加速度方向。",
+    "dep": "",
+    "at": "2026-12-27T03:14:56.256Z"
+  },
+  {
+    "id": "TEXT-03",
+    "title": "热力学第一定律 · 两条路径与循环",
+    "status": "待验收",
+    "session": "主会话",
+    "model": "Codex",
+    "scope": "guides.js、guide-figures.js、library.js、library.test.js",
+    "note": "2023 山东第 9 题和 2024 山东第 6 题。以外界对气体做功为正，按 p–V 路径核对。",
+    "check": "同样升温，多吸收的 200 J 用在哪里？对完整循环，为什么热量和功各自不一定为零？",
+    "learn": "同样升温，多吸收的 200 J 用在哪里？对完整循环，为什么热量和功各自不一定为零？",
+    "dep": "",
+    "at": "2026-12-27T03:14:56.256Z"
+  },
+  {
+    "id": "TEXT-04",
+    "title": "能量与动量 · 七节讲义",
+    "status": "待验收",
+    "session": "主会话 + OpenCode",
+    "model": "Codex / Qwen3.8 Flash",
+    "scope": "guides.js、guide-figures.js、library.test.js",
+    "note": "2020 至 2026 山东卷各一题。七幅图、七道独立变式。OpenCode 复算四道变式，主会话纠正了再次追及时间。",
+    "check": "看 2024 第 7 题，解释为什么只有一块板产生滑动摩擦热。再看 2026 第 11 题，用速度图面积解释 2t₀ 同速、3t₀ 相碰。",
+    "learn": "按题意选对象和过程，区分功与冲量、同速与相遇。",
+    "dep": "",
+    "at": "2026-12-27T05:50:28.228Z"
+  },
+  {
+    "id": "TEXT-05",
+    "title": "万有引力 · 四节讲义",
+    "status": "待验收",
+    "session": "主会话 + OpenCode",
+    "model": "Codex / Qwen3.8 Flash",
+    "scope": "guides.js、guide-figures.js、library.js、library.test.js",
+    "note": "悬停与天体质量、卫星轨道、变轨、经典力学的边界。前三节关联六道山东原题，末节为原创光钟推演。OpenCode 复算四道变式。",
+    "check": "从 2025 第 6 题分别进入动量与变轨讲解。解释为何两次向前点火后高圆轨道速率仍更小。用光路复算船上 2 μs 和地面 3.33 μs。",
+    "learn": "区分离地高度、球心距和半长轴。比较速度时先说清参考系。",
+    "dep": "",
+    "at": "2026-12-27T05:57:00.722Z"
+  }
+]

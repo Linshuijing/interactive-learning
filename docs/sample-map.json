@@ -1,0 +1,45 @@
+{
+  "concepts": {
+    "static-friction": "静摩擦",
+    "sliding-friction": "滑动摩擦",
+    "force-balance": "力的平衡",
+    "newton-second-law": "牛顿第二定律",
+    "gravity": "重力",
+    "uniform-linear-motion": "匀速直线运动",
+    "uniformly-variable-motion": "匀变速直线运动",
+    "velocity-definition": "速度定义",
+    "work": "功",
+    "moment-interval": "时刻与时间间隔",
+    "displacement": "位移"
+  },
+  "models": {
+    "particle": "质点",
+    "rough-plane": "水平粗糙面",
+    "straight-line-motion": "直线运动"
+  },
+  "methods": {
+    "force-analysis": "受力分析",
+    "threshold": "临界判断",
+    "graph-slope": "图像斜率",
+    "graph-area": "图像面积",
+    "sign-convention": "正方向选取",
+    "work-calculation": "功的计算",
+    "stage-analysis": "分段过程选取"
+  },
+  "units": {
+    "u-start": "判断起滑",
+    "u-belt": "判断共速前后摩擦力"
+  },
+  "questions": [
+    {"id":"local-box","conceptIds":["static-friction","sliding-friction","force-balance"],"modelIds":["rough-plane","particle"],"methodIds":["force-analysis","threshold"],"unitIds":["u-start"]},
+    {"id":"local-bag","conceptIds":["static-friction","sliding-friction","force-balance","newton-second-law"],"modelIds":["rough-plane","particle"],"methodIds":["force-analysis","threshold"],"unitIds":["u-start"]},
+    {"id":"local-10","conceptIds":["uniform-linear-motion","velocity-definition"],"modelIds":["particle","straight-line-motion"],"methodIds":["graph-slope"],"unitIds":[]},
+    {"id":"local-11","conceptIds":["uniformly-variable-motion"],"modelIds":["particle","straight-line-motion"],"methodIds":["graph-area"],"unitIds":[]},
+    {"id":"local-20","conceptIds":["newton-second-law"],"modelIds":["particle","straight-line-motion"],"methodIds":["sign-convention"],"unitIds":[]},
+    {"id":"local-21","conceptIds":["gravity","newton-second-law"],"modelIds":["particle","straight-line-motion"],"methodIds":["force-analysis"],"unitIds":[]},
+    {"id":"local-30","conceptIds":["work"],"modelIds":["particle","straight-line-motion"],"methodIds":["work-calculation"],"unitIds":[]},
+    {"id":"local-31","conceptIds":["work"],"modelIds":["particle","straight-line-motion"],"methodIds":["work-calculation"],"unitIds":[]},
+    {"id":"local-40","conceptIds":["work","displacement"],"modelIds":["particle","straight-line-motion"],"methodIds":["stage-analysis"],"unitIds":[]},
+    {"id":"local-41","conceptIds":["moment-interval"],"modelIds":["particle"],"methodIds":["stage-analysis"],"unitIds":[]}
+  ]
+}

@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学生作业 · 教师端</title><link rel="stylesheet" href="photos.css">
+<header><b>物理研习室　/　教师端</b><nav><a href="/">学生作业</a><a href="exam.html">原卷批阅</a><a href="legacy.html">改编题记录</a></nav></header>
+<main><div class="row"><h1>学生作业</h1><button id="pair">手机扫码提交</button></div>
+<details id="phone"><summary>同一局域网上传</summary>
+<p>手机和这台电脑需要能在同一可信局域网内互访。仅开放交作业页面，15 分钟后关闭，最多 20 次提交。局域网使用 HTTP，请勿在公共网络开启或转发链接。</p>
+<div id="connect"></div><p id="pairState" role="status"></p></details>
+<div class="row"><span id="sync" role="status"></span><button id="refresh">刷新</button></div>
+<div class="workspace"><section id="list"></section><div id="viewer"></div></div></main>
+<dialog><div class="row"><button id="zoom">放大 / 适应</button><button id="close">关闭</button></div><div class="magnify"><img alt="作业原图"></div></dialog>
+<script src="inbox.js"></script></html>

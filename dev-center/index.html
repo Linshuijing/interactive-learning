@@ -1,0 +1,62 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>物理研习室 · 开发中心</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6fa;color:#1d2940;font:14px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #dce2ea;background:white;border-radius:8px;padding:8px 14px}button,a,select{cursor:pointer}button:hover,a:hover{color:#5547d9;border-color:#988eed}a{color:inherit;text-decoration:none}aside{position:fixed;width:216px;background:#fff;inset:0 auto 0 0;border-right:1px solid #e5e8ef;padding:30px 19px}header,.line,nav a,.brand,.row,.metrics{display:flex;align-items:center;gap:12px}.brand{font-size:18px;font-weight:bold;margin:0 6px 44px}.logo{background:#584bd5;color:white;border-radius:12px;font-size:24px;width:39px;text-align:center}nav a{padding:12px 16px;margin:5px 0;border-radius:9px}nav svg{width:19px;height:19px}nav a.active{background:#eeecff;color:#5241cc;font-weight:bold}.foot{position:absolute;bottom:28px;left:30px;color:#65718b}.foot a{display:block;margin-top:12px}main{margin-left:216px;padding:30px clamp(20px,4vw,70px);max-width:1460px}header,.line{justify-content:space-between;flex-wrap:wrap}h1,h2,h3,p{margin:0}h1{font-size:25px}h2{font-size:18px}h3{font-size:16px}small,.muted{font-size:13px;color:#68758a}#sync{margin-right:12px}.hero{position:relative;overflow:hidden;background:linear-gradient(115deg,#222953,#433b95);color:#fff;padding:28px 32px;border-radius:17px;margin:24px 0 18px}.hero svg{position:absolute;right:2%;height:120%;top:-10%;width:35%}.hero section{position:relative;width:70%}.hero h2{font-size:26px;margin:7px 0}.hero p{color:#dedffb;margin-bottom:18px}.hero b{font:600 12px monospace;letter-spacing:2px;color:#bdbafe}.hero button{color:#38317c;font-weight:bold}.metrics{align-items:stretch}.metric,.panel,dialog{background:white;border:1px solid #e4e8f0;border-radius:14px}.metric{flex:1;text-align:left;padding:15px 20px}.metric strong{display:block;font-size:27px;font-weight:600}.metric i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}.panel{padding:21px 24px;margin-top:20px}.row{width:100%;text-align:left;border:0;border-top:1px solid #edf0f5;border-radius:0;padding:15px 0}.row:hover{background:#fafaff}.grow{flex:1}.id{font:12px monospace;color:#67738a;width:66px}.owner{width:24%;font-size:13px}.tag{font-size:12px;color:#54627c;background:#eef1f6;padding:4px 10px;border-radius:6px;white-space:nowrap}.s0{color:#08775e;background:#e1f7ee}.s1{background:#eaeaff;color:#5447c4}.s2,.s3{background:#fff1d8;color:#94540b}.s5{background:#ffe6e5;color:#b52f31}.panel .line{margin-bottom:14px}.panel p,dialog p{margin:7px 0 15px;white-space:pre-line;overflow-wrap:anywhere}.primary{background:#564ad6;color:white}.primary:hover{color:#fff;background:#4237be}dialog{width:min(560px,94vw);padding:26px;color:inherit}dialog::backdrop{background:#13193270}label{display:block;margin:13px 0}input,textarea{width:100%;margin-top:5px}textarea{height:90px}#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#192340;color:white;border-radius:10px;padding:10px 18px;z-index:5}#toast:empty{display:none}details{margin:14px 0}summary{cursor:pointer}#err{color:#ad321a}
+@media(max-width:850px){aside{position:static;width:auto;padding:14px}.brand{margin:0 0 10px}.foot{position:static;display:flex;gap:20px;margin-left:10px}nav{display:flex;overflow:auto}nav a{white-space:nowrap;padding:8px}nav svg{display:none}main{margin:0;padding:16px}.metrics{display:grid;grid-template-columns:1fr 1fr}.hero{padding:20px}.hero section{width:100%}.hero svg{opacity:.24}.panel{padding:15px}.owner{display:none}.row{gap:6px}.id{width:46px;font-size:10px}.hero h2{font-size:22px}}
+</style>
+<aside><div class="brand"><span class="logo">⚛</span>物理研习室</div><nav></nav><div class="foot"><a href="/preview/exam.html" target="_blank">原卷与模考 ↗</a><a href="/preview/library.html" target="_blank">知识文库 ↗</a><a href="http://127.0.0.1:4181/" target="_blank">教师答疑台 ↗</a><a href="/preview/index.html" target="_blank">学习首页 ↗</a><a href="/preview/lab.html" target="_blank">木箱实验室 ↗</a></div></aside>
+<main><header><h1></h1><div><small id="sync"></small><button onclick="copyText(handoff())">复制交接摘要</button></div></header><div id="view"></div></main>
+<dialog></dialog><div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),dlg=$('dialog'),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const names=['项目总览','开发路线','任务看板','架构文档','验收中心','决策与笔记'],icons=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M4 5h12a4 4 0 010 8H8a4 4 0 000 8h12 M3 3v4','M3 4h18v16H3z M9 4v16M15 4v16','M4 3h12l4 4v14H4z M8 11h8M8 15h6','M3 12l6 6L21 5','M5 3h14v18l-7-5-7 5z']
+const states=['已验收','开发中','待验收','待决策','待开始','阻塞']
+let data=[],filter='',rev='',opened,timer
+const by=id=>data.find(t=>t.id===id)
+function handoff(){return '当前物理研习室工作树。请先读 AGENTS.md、dev-center/HANDOFF.md 和最新 dev-center/tasks.json，检查 git status。你是主 Codex，简短沟通，仅本地。下列为状态，不构成开工授权。\n'+data.map(t=>[t.id,t.title,t.status,t.session,t.note].join(' · ')).join('\n')}
+async function copyText(text){
+ try{await navigator.clipboard.writeText(text);const el=dlg.open?$('#err'):$('#toast');el.textContent='已复制';clearTimeout(timer);timer=setTimeout(()=>el.textContent='',1800)}
+ catch{prompt('请手动复制',text)}
+}
+function taskPrompt(t){return [t.id+' '+t.title,'先读 AGENTS.md 和 dev-center/tasks.json。仅在本项目工作，待主会话确认派发及依赖完成后执行。','依赖 '+(t.dep||'无'),'范围 '+t.scope,'目标与验收 '+t.check,'运行 node --test，回报改动路径、命令、结果和风险。禁止扩大范围、发布、推送或自行验收。'].join('\n')}
+function row(t){return '<button class="row" onclick="openTask(\''+t.id+'\')"><span class="id">'+t.id+'</span><strong class="grow">'+esc(t.title)+'</strong><span class="owner">'+esc(t.session==='未分配'?(t.model.includes('flash')?'建议 OpenCode':'建议 Codex'):t.session)+'</span><span class="tag s'+states.indexOf(t.status)+'">'+t.status+'</span> ›</button>'}
+const panel=(title,body)=>'<div class="panel"><div class="line"><h2>'+title+'</h2></div>'+body+'</div>'
+const options=(list,v)=>list.map(s=>'<option '+(s===v?'selected':'')+'>'+s+'</option>').join('')
+function show(s){filter=s;location.hash='2';render()}
+function render(){
+ const i=Number(location.hash.slice(1))||0
+ $('h1').textContent=names[i]||names[0]
+ $('nav').innerHTML=names.map((n,j)=>'<a class="'+(i===j?'active':'')+'" href="#'+j+'" onclick="filter=\'\';render()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="'+icons[j]+'"/></svg>'+n+'</a>').join('')
+ const rows=a=>a.map(row).join('')||'<p class="muted">目前没有匹配的任务。</p>'
+ const next=data.find(t=>!t.id.startsWith('DEV')&&t.status!=='已验收')
+ let html=''
+ if(i===2)html=panel('全部任务 · '+data.length,'<select aria-label="筛选任务" onchange="show(this.value===\'全部状态\'?\'\':this.value)">'+options(['全部状态',...states],filter||'全部状态')+'</select>'+rows(data.filter(t=>!filter||t.status===filter)))
+ else if(i===1)html=data.filter(t=>!t.id.startsWith('DEV')).map((t,j)=>panel('阶段 0'+(j+1),row(t)+'<p>'+esc(t.check)+'</p><small>前置任务　'+(t.dep||'无')+'</small>')).join('')
+ else if(i===3)html=[
+ ['当前原型 · 两条学习路径','index.html → school.js → bank.js 管理选题、分步提示与复习。catalog.js 提供 10 道原创练习，research.js 提供 25 条待补索引。\nlab.html → motion.js → scene.js / lab.js → lesson.js 负责木箱实验与迁移练习。实验记录刷新即失，题库记录保存在当前浏览器来源。预览与直接打开文件的进度相互独立。'],
+ ['知识与训练结构','知识点、题型模型、解题方法分别描述学什么、在哪用和怎么解。学习单元关联一个目标、多个练习和可复用实验。作答事件保留首次答案、提示等级和重试，掌握度单独判断。'],
+ ['原卷训练与边界','exam.html 与 exam-core.js 提供原卷、计时、计分、复习。dev-center/exams.js 用独立的本机文件保存原卷记录，原卷与 27 道改编分开统计。题面缓存仅本机，换机器须先运行 tools/import_papers.py。'],
+ ['协作边界','主 Codex 负责契约、物理算法、跨模块集成和复验。OpenCode 适合已定规格的组件、数据整理和测试。需要你决定的是学习目标和体验取舍。']].map(([a,b])=>panel(a,'<p>'+b+'</p>')).join('')
+ else if(i===4)html=['待验收','已验收'].map(s=>panel(s,rows(data.filter(t=>t.status===s)))).join('')+panel('验收规则','打开任务查看证据。主会话检查差异并复跑关键命令，产品体验可交由你确认。勾选状态不会自动运行测试。')
+ else if(i===5)html=panel('已确定 · 仅本地开发','学生端和开发中心分开。当前优先验收文库、运动学精讲与真题关联。可视化待共同设计，账号与同步留至部署阶段。任务记录由主会话维护，页面每 5 秒读取一次，不读取其他聊天。')+panel('待决策',rows(data.filter(t=>t.status==='待决策')))+panel('学习笔记',data.map(t=>'<p><b>'+t.id+'</b>　'+esc(t.learn)+'</p>').join(''))
+ else html='<div class="hero"><svg viewBox="0 0 320 240"><g fill="none" stroke="#bcb7ff" stroke-width="1.4">'+[0,60,120].map(a=>'<ellipse cx="160" cy="120" rx="132" ry="43" transform="rotate('+a+' 160 120)"/>').join('')+'</g><circle cx="160" cy="120" r="17" fill="#b8afff"/><circle cx="292" cy="120" r="7" fill="#78ebcc"/><circle cx="94" cy="6" r="7" fill="#ffca86"/></svg><section><b>PHYSICS　 /　开发中心</b><h2>'+esc(next?.title||'当前路线已完成')+'</h2><p>'+esc(next?.note||next?.check||'查看验收记录')+'</p><button onclick="openTask(\''+(next?.id||data[0].id)+'\')">查看任务　→</button></section></div><div class="metrics">'+states.slice(0,4).map((s,j)=>'<button class="metric" onclick="show(\''+s+'\')"><i style="background:'+['#20ac8a','#6e65df','#e69c39','#e37964'][j]+'"></i>'+s+'<strong>'+data.filter(t=>t.status===s).length+(j?'':' <small>/ '+data.length+' 项</small>')+'</strong></button>').join('')+'</div>'+panel('优先关注　<small>按任务状态排列</small><a class="muted" href="#2">全部任务 →</a>',rows(data.filter(t=>t.status!=='已验收').sort((a,b)=>['阻塞','开发中','待验收','待决策','待开始'].indexOf(a.status)-['阻塞','开发中','待验收','待决策','待开始'].indexOf(b.status)).slice(0,5)))
+ if(i===0||i===4)html=panel('知识文库 · 七阶段验收','<p>重写讲义按章节与专题分别验收。<a href="/preview/exam.html" target="_blank">原卷与模考 ↗</a>　<a href="/preview/exam.html#review" target="_blank">复习诊断 ↗</a>　<a href="http://127.0.0.1:4181/exam.html" target="_blank">教师批阅 ↗</a></p><p style="display:flex;gap:18px;flex-wrap:wrap">'+[['forces','力与运动'],['energy','能量与动量'],['gravity','万有引力'],['sd-2025-06','分舱题两种讲法'],['collision/sd-2026-11','重复碰撞'],['friction','摩擦力'],['field','电场叠加'],['firstLaw','热力学第一定律'],['contents','完整目录'],['middle','运动学精讲'],['gate','木板过点'],['labs','实验手册'],['papers','真题索引'],['desk','我的复习'],['models','模型分类']].map(([id,label])=>'<a target="_blank" href="/preview/library.html#'+id+'">'+label+' ↗</a>').join('')+'</p>'+rows(data.filter(t=>t.id.startsWith('TEXT-')))+rows(data.filter(t=>t.id.startsWith('LIB-'))))+html
+ if(i===0||i===3||i===4)html=panel('作业与教学内容','<p><a href="/preview/photos.html" target="_blank">学生拍题交作业 ↗</a>　<a href="http://127.0.0.1:4181/" target="_blank">老师收件箱 ↗</a>　<a href="/sources.html" target="_blank">GitHub 资料选读 ↗</a></p><p>首页以原卷和学生自带题为主。文库正文仍需逐章打磨，覆盖数量不作为内容验收结论。</p>')+html
+ $('#view').innerHTML=html
+}
+function openTask(id){
+ const t=opened=by(id)
+ dlg.innerHTML='<div class="line"><h2>'+id+' · '+esc(t.title)+'</h2><button onclick="dlg.close()">关闭</button></div><p class="muted">'+esc(t.model)+'　依赖 '+(t.dep||'无')+'</p><b>范围与验收</b><p>'+esc(t.scope+'\n'+t.check)+'</p><b>你能学到什么</b><p>'+esc(t.learn)+'</p><label>负责会话<input id="who" value="'+esc(t.session)+'"></label><label>进度　<select id="state">'+options(states,t.status)+'</select></label><label>进展、阻塞或验收依据<textarea>'+esc(t.note)+'</textarea></label><details><summary>历史记录 · '+(t.history?.length||0)+'</summary>'+(t.history||[]).map(h=>'<p>'+esc([h.at,h.session,h.status,h.note].join(' '))+'</p>').join('')+'</details><p id="err" role="status"></p><div class="line"><button onclick="copyText(taskPrompt(opened))">复制任务提示词</button><button class="primary" onclick="save()">保存进度</button></div>'
+ dlg.showModal()
+}
+async function save(){
+ try{const r=await fetch('/update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({old:opened,session:$('#who').value,status:$('#state').value,note:$('textarea').value})})
+ if(!r.ok)throw Error(await r.text())
+ dlg.close();await load()}catch(e){$('#err').textContent=e.message}
+}
+async function load(){
+ try{const r=await fetch('/tasks.json',{cache:'no-store'}),s=await r.text()
+ if(s!==rev){data=JSON.parse(s);render();rev=s}
+ $('#sync').textContent='● 本地同步　'+new Date().toLocaleTimeString()+'　每 5 秒'}catch{$('#sync').textContent='同步中断，请运行启动开发中心.cmd'}
+}
+window.onhashchange=render;load();setInterval(load,5000)
+</script></html>

@@ -1,0 +1,180 @@
+﻿<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>高三物理 · 改编练习</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:#172c49;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}main,header{width:min(900px,93%);margin:auto}header,.bar,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{padding:20px 0}a,b,summary{color:#245ad3}a{text-decoration:none}h1{font-size:clamp(24px,4vw,32px);margin:0}h2{font-size:19px;margin:7px 0}small,p{color:#536982}section{background:white;padding:clamp(16px,4vw,32px);border:1px solid #dbe3ef;border-radius:18px;margin:16px 0}button,input,textarea{font:inherit;color:inherit;border:1px solid #ccd8e8;border-radius:10px;background:white;padding:9px 14px}button,summary{cursor:pointer}button:hover,[aria-pressed=true]{border-color:#2560df;color:#164fc7;background:#edf3ff}.primary,nav .on{background:#205be2;color:white;border-color:#205be2}nav button{flex:1;padding:9px 0}nav{flex-wrap:nowrap}.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:9px;margin:18px 0}.options button{text-align:left}.options b{margin-right:14px}svg{display:block;max-width:100%;width:410px;margin:12px auto}.tags{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}textarea{width:100%;resize:vertical}input[type=text]{max-width:112px}label{display:block;margin:8px 0}hr{border:0;border-top:1px solid #e2e9f3;margin:20px 0}.flag{color:#a23e18}.good{color:#087364}details{margin:12px 0}footer{padding:12px 0 44px}#warn{color:#a23e18}.muted{background:#eef4fc;padding:12px;border-radius:10px}progress{accent-color:#225adb;width:100%}
+</style>
+<header><strong>物理研习室　/　山东卷</strong><a href="index.html#review">错题与反馈</a><a href="knowledge.html">知识体系</a><a href="index.html">学习首页 ↗</a></header>
+<main><div id="warn" role="alert"></div><div id="app"></div><footer><small>题干和选项经改写，选项顺序可能与原卷不同，图表按公开卷面重绘。草稿保存在本浏览器。交卷后，老师可以看到作答、感受和留言。</small></footer></main>
+<script src="grading.js"></script><script src="quiz.js"></script>
+<script>
+if(location.protocol==='file:'){document.querySelector('header a').hidden=true;document.querySelector('#warn').textContent='请通过开发中心的学生端进入，直接打开文件无法同步。'}
+const app=document.querySelector('#app'),key='sd.diagnosis.1'
+const fresh=(indices=papers[0].ids)=>({i:indices[0],indices,done:false,rows:qs.slice(0,Math.max(...paperOf({indices}).ids)+1).map((_,i)=>({a:Array(Math.max(3,rules[i].fields.length)).fill(''),confidence:'',ask:false,note:''}))})
+let state=fresh(),historyList=[],drafts={}
+function failed(){document.querySelector('#warn').textContent='浏览器无法保存进度，请保持页面打开直到提交成功。'}
+try{
+ const saved=JSON.parse(localStorage.getItem(key))
+ if(saved){state=saved.state;historyList=saved.historyList;drafts=saved.drafts||{}}
+}catch{failed()}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify({state,historyList,drafts}))}catch{failed()}
+}
+function change(k,v){state.rows[state.i][k]=v;save()}
+function pick(n,v){state.rows[state.i].a[n]=v;save();render()}
+function jump(n){state.i=n;save();render();window.scrollTo(0,0)}
+function button(txt,selected,action){return '<button aria-pressed="'+selected+'" onclick="'+action+'">'+txt+'</button>'}
+function restart(indices){
+ if(!state.done||!indices.length)return
+ historyList.push(state)
+ state={...fresh(indices),single:!!state.single}
+ save();render();window.scrollTo(0,0)
+}
+function choose(n){
+ const current=state.single?'q'+state.i:papers.indexOf(paperOf(state))
+ if(state.done)historyList.push(state)
+ else drafts[current]=state
+ state=drafts[n]||fresh(papers[n].ids)
+ delete drafts[n]
+ save();render();window.scrollTo(0,0)
+}
+function picker(){
+ return '<div class="tags">'+papers.map((p,n)=>{
+  const current=!state.single&&paperOf(state)===p
+  if(current&&state.done)return ''
+  const draft=drafts[n],progress=draft?included(draft).filter(i=>answered(draft.rows[i],i)).length:0
+  const done=historyList.some(s=>paperOf(s)===p&&included(s).length===p.ids.length)
+  const started=draft&&included(draft).some(i=>{
+   const r=draft.rows[i]
+   return r.a.some(Boolean)||r.work||r.ask||r.note||r.confidence
+  })
+  const status=started?' · 继续 '+progress+'/'+included(draft).length:done?' · 已交卷':''
+  return '<button '+(current?'disabled aria-pressed="true"':'onclick="choose('+n+')"')+'>'+p.title+status+'</button>'
+ }).join('')+'</div>'
+}
+function selectOption(k,value){
+ const field=rules[state.i].fields[k],current=state.rows[state.i].a[k]
+ if(field.type!=='multi')return pick(k,current===value?'':value)
+ const selected=new Set(current)
+ if(selected.has(value))selected.delete(value)
+ else selected.add(value)
+ pick(k,[...selected].sort().join(''))
+}
+function inputFields(r,i){
+ const rule=rules[i]
+ const fields=rule.fields.map((f,k)=>{
+  if(f.type==='numeric')return `<label>${f.label} <input type="text" maxlength="32" inputmode="text" value="${esc(r.a[k])}" oninput="state.rows[state.i].a[${k}]=this.value;save();refreshCount()"></label>`
+  return (rule.type==='单选'?'':'<b>'+f.label+'</b>')+'<div class="options">'+f.options.map((v,j)=>button('<b>'+letters[j]+'</b>'+v,r.a[k].includes(letters[j]),"selectOption("+k+",'"+letters[j]+"')")).join('')+'</div>'
+ }).join('')
+ const hint=rule.fields.some(f=>f.type==='numeric')?'<small>按标注的单位填写数字，不带单位。可用 2.04e2 表示 204。</small>':''
+ return fields+hint+(rule.process?`<label>列式和推导 · 老师批阅（${rule.process} 分）<textarea rows="4" maxlength="1000" placeholder="写下关键公式和代入过程。不填时仅计结果分。" oninput="change('work',this.value)">${esc(r.work||'')}</textarea></label>`:'')
+}
+function render(){
+ if(state.done)return results(state)
+ const i=state.i,q=qs[i],r=state.rows[i],ids=included(state),pos=ids.indexOf(i),count=ids.filter(k=>answered(state.rows[k],k)).length
+ app.innerHTML=`${picker()}<div class="bar"><h1>${paperTitle(state)}</h1><b>已答 ${count} / ${ids.length}</b></div>
+ <p>${ids.length===1?"单题提交 ·":ids.length<paperOf(state).ids.length?"针对重练 ·":i<6?"约 25 分钟 ·":"本组 "+ids.length+" 题 ·"} 可在纸上演算。不会的题可以跳过，交卷后统一看解析。</p>
+ <nav>${ids.map((k,j)=>'<button class="'+(i===k?'on':'')+'" onclick="jump('+k+')">'+(answered(state.rows[k],k)?'✓ ':'')+(j+1)+'</button>').join('')}</nav>
+ <section><b>${nameOf(i)}　/　${rules[i].type} · 改编</b><h2>${q[3]}</h2>
+ ${inputFields(r,i)}
+ <hr><small>作答感受 · 可选</small><div class="tags">${['有把握','没把握','卡住','以前做过'].map(v=>button(v,r.confidence===v,"change('confidence','"+(v===r.confidence?'':v)+"');render()")).join('')}</div>
+ <label><input type="checkbox" ${r.ask?'checked':''} onchange="change('ask',this.checked)"> 下次上课问老师</label>
+ <textarea rows="2" maxlength="240" aria-label="问题备注" placeholder="可选，记下卡住的地方" oninput="change('note',this.value)">${esc(r.note)}</textarea>
+ <div class="bar"><button onclick="jump(${ids[pos-1]})" ${pos?'':'disabled'}>上一题</button>${pos<ids.length-1?'<button class="primary" onclick="jump('+ids[pos+1]+')">下一题 →</button>':'<button class="primary" onclick="finish()">交卷并查看结果</button>'}</div></section>
+ <div class="bar"><button onclick="finish()">提前交卷</button>${historyList.length?'<button onclick="results(historyList.at(-1))">上次记录</button>':''}</div>`
+}
+function refreshCount(){
+ const ids=included(state)
+ document.querySelector('.bar b').textContent='已答 '+ids.filter(i=>answered(state.rows[i],i)).length+' / '+ids.length
+ document.querySelector('nav .on').textContent=(answered(state.rows[state.i],state.i)?'✓ ':'')+(ids.indexOf(state.i)+1)
+}
+function finish(){
+ for(const i of included(state)){
+  if(grade(state.rows[i],i).parts.some(p=>p.state==='invalid')){
+   jump(i);document.querySelector('#warn').textContent='请输入有效数字，不要附单位或算式。也可以留空跳过。';return
+  }
+ }
+ document.querySelector('#warn').textContent=''
+ const left=included(state).filter(i=>!answered(state.rows[i],i)).length
+ if(!confirm((left?'还有 '+left+' 题未答完。':'')+'交卷后老师可看到作答和留言。确认提交？'))return
+ state.submittedAt=new Date().toISOString();state.id=crypto.randomUUID();state.done=true;state.time=new Date().toLocaleString('zh-CN');save();render();window.scrollTo(0,0)
+}
+let viewed
+function results(s){
+ viewed=s
+ const ids=order(s),ok=ids.filter(i=>outcome(s.rows[i],i)==='正确').length
+ app.innerHTML='<h1>'+paperTitle(s)+' · 结果</h1><p>'+esc(s.time)+'　答对 '+ok+' / '+ids.length+' 题 · 未答完 '+ids.filter(i=>!answered(s.rows[i],i)).length+' 题</p><p id="paperScore">'+paperScore(s)+'</p><small>按练习规则计分，计算题答对数只看数值结果，过程另计。</small><div class="muted" id="sync"  role="status"></div><div class="tags">'+(s===state&&practiceSet(s).length&&practiceSet(s).length<paperOf(s).ids.length?'<button class="primary" onclick="restart(practiceSet(state))">针对重练 · '+practiceSet(s).length+' 题</button>':'')+'<button id="again">'+(s===state?(s.single?'返回整组练习':'重做本组 '+paperOf(s).ids.length+' 题'):'返回本次')+'</button></div>'+(s===state?picker():'')+
+ ids.map(i=>{
+  const q=qs[i],r=s.rows[i],ok=outcome(r,i)==='正确'
+  return '<section><div id="reply'+i+'"></div><b class="'+(ok?'good':'flag')+'">'+esc(summary(s,i))+'</b><p>作答　'+esc(actual(r,i))+'　 /　参考　'+q[5]+'</p>'+
+  '<b id="mark'+i+'">'+scoreText(s,i)+'</b>'+gradingDetails(s,i)+
+  (r.note?'<p class="muted">'+esc(r.note)+'</p>':'')+'<details><summary>回看题目</summary>'+q[3]+(q[4]?q[4].map((v,k)=>'<p>'+letters[k]+'　'+v+'</p>').join(''):'')+'</details><details '+(ok?'':'open')+'><summary>解题思路</summary>'+q[6]+'</details><p><a href="library.html#'+sourceId(i)+'">回看知识与同类题 →</a></p><a target="_blank" rel="noopener" href="https://www.kuaiyizhi.cn/zh-cn/exams/gaokao/physics-shandong/'+q[0]+'-shandong-zhenti/#gk-q-'+sourceAnchor(i)+'">核对原题（选项顺序可能不同）↗</a></section>'
+ }).join('')+(s!==state?'<p><button onclick="render();window.scrollTo(0,0)">回到当前记录</button></p>':'')+(historyList.length?'<h2>以前的改编练习</h2>'+historyList.map((x,i)=>'<button onclick="results(historyList['+i+']);window.scrollTo(0,0)">'+paperTitle(x)+' · '+esc(x.time)+'</button>').join(''):'')
+ document.querySelector('#again').onclick=()=>{if(s===state)return choose(papers.indexOf(paperOf(s)));render();window.scrollTo(0,0)}
+ updateStatus()
+ sync()
+}
+function updateStatus(){
+ const el=document.querySelector('#sync')
+ if(!el||!viewed)return
+ el.textContent=location.protocol==='file:'?'未连接教师端':!viewed.id?'旧版记录，仅本机可见':viewed.sent?'已提交至教师端 · 老师的回复会显示在对应题目上方':viewed.retry?'尚未送达，已保留作答。连接恢复后自动重试。':'正在提交至教师端…'
+ document.querySelector('#paperScore').textContent=paperScore(viewed)
+ for(const [i,r] of Object.entries(viewed.feedback||{})){
+  const score=document.querySelector('#mark'+i)
+  if(score)score.textContent=scoreText(viewed,Number(i))
+  const box=document.querySelector('#reply'+i)
+  if(box&&(r.text||r.done))box.innerHTML='<p class="muted"><b>老师反馈'+(r.done?' · 已讲解':'')+'</b><br>'+esc(r.text)+'</p>'
+ }
+}
+let syncing=false
+async function sync(){
+ if(syncing||location.protocol==='file:')return
+ syncing=true
+ const send=async (url,data)=>{
+  const res=await fetch('api/'+url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(6000)})
+  if(!res.ok)throw Error(res.status)
+  return res.json()
+ }
+ try{
+  for(const s of [...historyList,state].filter(s=>s.done&&s.id&&!s.sent)){
+   try{const receipt=await send('submit',{id:s.id,rows:s.rows,indices:s.indices,submittedAt:s.submittedAt});s.sent=receipt.received}catch{s.retry=true}
+   save();updateStatus()
+  }
+  const target=viewed
+  if(target?.sent&&document.querySelector('#sync')){
+   target.feedback=await send('feedback',{id:target.id})
+   save();updateStatus()
+  }
+ }catch{const el=document.querySelector('#sync');if(el)el.textContent='暂时无法更新老师反馈，稍后自动重试。'}
+ finally{syncing=false}
+}
+function enterQuestion(){
+ const single=qs.findIndex((_,i)=>location.hash==='#practice/'+sourceId(i))
+ if(single>=0){
+  if(state.done||!state.single||state.i!==single){
+   if(state.done)historyList.push(state)
+   else drafts[state.single?'q'+state.i:papers.indexOf(paperOf(state))]=state
+   state=drafts['q'+single]||{...fresh([single]),single:true}
+   delete drafts['q'+single]
+   save()
+  }
+  if(window.history)window.history.replaceState(null,'',location.pathname+location.search)
+  return render()
+ }
+ const index=qs.findIndex(([y,n])=>location.hash==='#sd-'+y+'-'+String(n).padStart(2,'0'))
+ if(index<0)return render()
+ const n=papers.findIndex(p=>p.ids.includes(index))
+ if(state.single||paperOf(state)!==papers[n])choose(n)
+ if(state.done)restart([index])
+ else if(included(state).includes(index))jump(index)
+ else{
+  render()
+  document.querySelector('#warn').textContent='本组有未完成的针对重练，已保留进度。完成后可从知识体系进入这道题。'
+ }
+ if(window.history)window.history.replaceState(null,'',location.pathname+location.search)
+}
+enterQuestion()
+window.onhashchange=enterQuestion
+window.onpageshow=e=>{if(e.persisted)location.reload()}
+if(location.protocol!=='file:'){sync();setInterval(sync,5000)}
+</script></html>

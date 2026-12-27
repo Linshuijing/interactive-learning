@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 300">
+<defs>
+<pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="matrix(1 .21 -1 .5 0 0)"><path d="M26 0H0V26" stroke="#b7ccfa" fill="none"/></pattern>
+<linearGradient id="face" x2=".25" y2="1"><stop stop-color="#f7cf8a"/><stop offset="1" stop-color="#d69355"/></linearGradient>
+<linearGradient id="side" x2=".8" y2="1"><stop stop-color="#cc8746"/><stop offset="1" stop-color="#9a562c"/></linearGradient>
+<filter id="shadow"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<path d="M0 162 239 56 460 95V300H0" fill="url(#grid)"/>
+<path d="M60 200 188 140 335 181 226 248Z" fill="#33518b" opacity=".23" filter="url(#shadow)"/>
+<g stroke-linejoin="round" stroke-width="1.5" stroke="#ac703b">
+<path d="M130 101 211 64 325 87 244 127Z" fill="#ffe2ab"/>
+<path d="M150 105 230 68M185 113 265 75M218 121 298 81" stroke="#dca366"/>
+<g transform="matrix(1 .228 0 1 130 101)">
+<path d="M0 0H114V112H0Z" fill="url(#face)"/>
+<path d="M32 10V98M58 10V98M82 10V98" stroke="#bf8343"/>
+<path d="M10 86 88 10H105V25L27 101H10Z" fill="#ffe3a7"/>
+<path fill="#ffda93" fill-rule="evenodd" d="M0 0H114V112H0ZM12 12V99H102V12Z"/>
+<path d="M0 12H114M0 99H114"/>
+<path d="M6 6h1m99 0h1M6 105h1m99 0h1" stroke="#86502f" stroke-width="4" stroke-linecap="round"/>
+</g>
+<g transform="matrix(1 -.494 0 1 244 127)" stroke="#8b542e">
+<path d="M0 0H81V112H0Z" fill="url(#side)"/>
+<path d="M27 10V98M54 10V98"/>
+<path d="M7 15 18 10 75 85V102H66L7 30Z" fill="#d59a58"/>
+<path fill="#e6a961" fill-rule="evenodd" d="M0 0H81V112H0ZM10 12V99H71V12Z"/>
+<path d="M0 12H81M0 99H81"/>
+</g></g>
+<g stroke="#245be3" stroke-width="4" fill="#245be3"><path d="M285 166l129 29"/><path d="M418 196l-16 -10 -3 13Z"/><circle cx="285" cy="166" r="4"/></g>
+<path d="M174 230 56 204m0 0 14 10m-14-10 17-4" fill="none" stroke="#ec7542" stroke-width="4"/>
+<g font-family="Georgia" font-style="italic" font-size="25" fill="#2152c9"><text x="371" y="173">F</text><text x="73" y="191" fill="#d95f2c">f</text><text x="225" y="32">v</text></g>
+<path d="M168 28l109 22 -12-10m12 10-15 5" fill="none" stroke="#265ddf" stroke-width="3"/>
+</svg>

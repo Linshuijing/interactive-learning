@@ -1,0 +1,47 @@
+#exam{max-width:1060px;margin:auto;padding:32px 4vw 110px}
+#exam h1{font-size:32px}
+#exam h2{margin:25px 0 10px}
+#exam article{max-width:760px;min-width:0}
+#status{background:#f9e7db;color:#803e24;text-align:center;position:sticky;top:66px;z-index:2}
+#clock{margin-left:auto;font:18px Georgia,serif;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:44px}
+.side{align-self:start;position:sticky;top:96px;border-top:2px solid var(--ink);padding-top:10px}
+.numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0}
+.numbers button{padding:5px 0;font-variant-numeric:tabular-nums}
+.numbers .filled{background:#ddefe7}
+.numbers .now{outline:2px solid var(--green)}
+.numbers .miss{color:#993f18;background:#f6e0d2}
+.action,#exam button[aria-pressed=true]{color:white;background:var(--green)}
+.problem,.solution{font:18px/1.95 "Cambria Math","Songti SC",SimSun,serif}
+.problem img,.solution img{display:block;max-width:100%;height:auto;max-height:360px;object-fit:contain;margin:16px auto;background:white;cursor:zoom-in}
+img.large{max-height:none;width:100%;cursor:zoom-out}
+math{font-size:1.04em;max-width:100%;overflow-x:auto;vertical-align:middle}
+math[display=block]{margin:12px auto}
+.problem table,.solution table{display:block;overflow:auto}
+.option{display:flex;gap:15px;align-items:center;border:1px solid var(--line);padding:10px 14px;margin:9px 0;background:white;cursor:pointer}
+.option:has(:checked){border-color:var(--green);background:#e9f3ed}
+.option>div{min-width:0}
+.option p{margin:0}
+.option img{max-height:210px}
+.option input,.check input{width:18px;height:18px;accent-color:var(--green);margin:0;flex-shrink:0}
+.check{display:flex;gap:8px;align-items:center;margin:14px 0}
+.option,.check{color:var(--ink);font-size:16px}
+.sheet{border-top:2px solid var(--ink);padding:12px 0}
+.scroll{overflow:auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px;width:100%}
+td,th{border-bottom:1px solid var(--line);padding:8px;text-align:center;white-space:nowrap}
+th:first-child{text-align:left}
+a.cell{color:inherit;display:block}
+td[data-level="1"]{background:#e9f3ed}
+td[data-level="2"]{background:#afd6c8}
+td[data-level="3"]{background:#23705f;color:white}
+.output{white-space:pre-wrap}
+#exam .rail{margin:10px 0}
+#exam .line{padding:10px 0}
+#exam button{min-height:39px}
+#exam .solution{font-size:16px}
+#exam .answer{background:#e8f1eb;border-top:2px solid var(--green);padding:14px 18px}
+#exam .problem td,#exam .problem th,.solution td,.solution th{border:1px solid #b3c4bd}
+@media(max-width:790px){#exam{padding:20px 5vw 100px}.grid{display:flex;flex-direction:column-reverse;gap:8px}.side{position:static;align-self:stretch}.numbers{grid-template-columns:repeat(9,1fr);gap:3px}.numbers button{font-size:12px}#exam h1{font-size:25px}.problem{font-size:17px}#clock{font-size:16px}#status{top:96px}.option{gap:7px;padding:10px 7px}#exam .side button{min-height:32px}}
+
+.paper-upload{display:inline-block;font-size:14px;margin:10px 0 0;text-decoration:underline;text-underline-offset:4px}

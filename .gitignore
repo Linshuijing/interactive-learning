@@ -11,3 +11,11 @@ build/
 .cache/
 local-data/
 private/
+
+.local-papers/
+
+# Local data, in-progress task edits and optional demo recordings
+.interactive-learning/
+dev-center/tasks.json.tmp
+/motion.gif
+/comparison.gif

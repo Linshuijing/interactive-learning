@@ -1,0 +1,94 @@
+﻿<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>教师答疑台 · 物理研习室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f9;color:#172d46;font:16px/1.65 system-ui,sans-serif}header{background:#142f4a;color:white;padding:16px 5%;display:flex;justify-content:space-between;flex-wrap:wrap}main{width:min(1040px,92%);margin:30px auto}h1,h2,p{margin:0 0 12px}h2{font-size:19px}small{color:#546a82}header small{color:#9de7d7}article,.card{background:white;padding:22px;border:1px solid #dce4ec;border-radius:16px;margin:16px 0}.line{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}button,select,textarea{font:inherit;border-radius:9px;background:white;padding:9px 12px;border:1px solid #c6d4e3;color:inherit;max-width:100%}textarea{width:100%;margin:10px 0}button,summary,select{cursor:pointer}b,summary{color:#235bc7}button{background:#215bd5;color:white;border:0}blockquote{margin:12px 0;padding:14px;background:#eff5ff;border-left:4px solid #3976df;white-space:pre-wrap}article{overflow-wrap:anywhere}svg{display:block;width:min(100%,400px);margin:auto}.done{color:#067460}.flag{color:#ad4917}details{margin:12px 0}#stats{padding:18px;background:#e0ecff;border-radius:12px;margin-top:18px}
+</style>
+<header><strong>物理研习室　/　教师端</strong><a href="/">学生作业</a><a href="/exam.html">原卷批阅与答疑 →</a><small id="status" role="status">正在连接</small></header>
+<main><div class="line"><h1>改编题记录</h1><select id="history" aria-label="交卷记录" onchange="selectRecord(this.value)" hidden></select></div>
+<div id="queue"></div><div id="content"></div></main>
+<script src="/grading.js"></script><script src="/quiz.js"></script><script>
+const el=id=>document.getElementById(id)
+let list=[],current,dirty=false,busy=false
+async function post(url,body){
+ const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(6500)})
+ if(!r.ok)throw Error(r.status===409?'其他窗口已更新，请保留草稿并刷新':'保存失败，请重试')
+ return r.json()
+}
+function selectRecord(id){
+ if(dirty&&!confirm('切换将放弃未保存的回复，继续吗？')){el('history').value=current.id;return}
+ current=list.find(x=>x.id===id);dirty=false;draw()
+}
+function showDiscussion(n){
+ if(busy)return
+ const item=discussionQueue(list)[n]
+ if(!item)return
+ selectRecord(item.s.id)
+ if(current.id!==item.s.id)return
+ el('history').value=current.id
+ el('text'+item.i).closest('article').scrollIntoView({block:'start'})
+}
+function queue(){
+ const items=discussionQueue(list)
+ el('queue').innerHTML=items.length?'<details class="card" '+(el('queue').querySelector('details')?.open?'open':'')+'><summary>全部答卷 · 待讨论 '+items.length+' 项，其中主动提问 '+items.filter(x=>x.asked).length+' 项</summary><p>保留每次未讲解的提问，其他题按最近一次有效作答筛选。</p>'+items.map(({s,i,asked},n)=>
+ '<div class="line" style="padding:10px 0;border-top:1px solid #dee6ef"><div style="overflow-wrap:anywhere"><b>'+qs[i][2]+' · '+(needsMark(s,i)?'过程待批阅':asked?'主动提问':outcome(s.rows[i],i))+'</b>　'+nameOf(i)+'<br><small>'+esc(s.rows[i].note||s.rows[i].confidence||'需复习')+'　'+new Date(s.time).toLocaleString('zh-CN')+'</small></div><button onclick="showDiscussion('+n+')">去答疑</button></div>').join('')+'</details>':''
+}
+function draw(){
+ queue()
+ if(!current){
+  el('content').innerHTML='<div class="card"><h2>等待第一次交卷</h2>学生提交改编题后，这里会自动显示答卷、主动提问和需要讲解的题目。</div>';return
+ }
+ const s=current,records=list.slice(list.findIndex(x=>x.id===s.id)).reverse(),ids=order(s),pending=i=>needsMark(s,i)||(outcome(s.rows[i],i)!=="未作答"||s.rows[i].ask||s.rows[i].note.trim()||s.rows[i].confidence==="卡住")&&priority(s.rows[i],i)<4&&!s.feedback[i]?.done
+ const transfers=transferEvidence(quizProgress(records.map(s=>({...s,done:true}))).entries)
+ ids.sort((a,b)=>Number(pending(b))-Number(pending(a)))
+ el('content').innerHTML='<div id="stats" class="line"><b>答对 '+ids.filter(i=>outcome(s.rows[i],i)==='正确').length+' / '+ids.length+'</b><b>'+paperScore(s)+'</b><span>主动提问 '+ids.filter(i=>priority(s.rows[i],i)===0).length+'</span><span>待讨论 '+ids.filter(pending).length+'</span><span>已讲解 '+ids.filter(i=>s.feedback[i]?.done).length+'</span></div>'+
+ (transfers.length?'<div class="card"><h2>换题验证</h2><small>只展示遇到困难后首次完整作答的关联题，供课堂追问。</small>'+transfers.map(c=>'<p>'+esc(transferText(c))+'</p>').join('')+'</div>':'')+
+ '<div class="card"><h2>截至本次 · 同题对比</h2><small>比较每题最近两次完整作答。跳过的题不计入对比，同题答对仍需用新题验证。</small>'+
+ (qs.map((q,i)=>{const change=compareAttempts(records,i);return change?'<p><b>'+nameOf(i)+' · '+q[2]+'</b>　'+esc(change)+'</p>':''}).join('')||'<p>再次作答后，这里会显示变化。</p>')+'</div>'+
+ ids.map(i=>{
+ const r=s.rows[i],q=qs[i],f=s.feedback[i]||{}
+ return '<article><div class="line"><h2>'+q[2]+'</h2><b class="'+(pending(i)?'flag':'done')+'">'+(needsMark(s,i)?'过程待批阅':f.done?'已讲解':pending(i)?['学生提问','有把握却答错','需要复习','待确认'][priority(r,i)]:outcome(r,i)==='未作答'?'未作答':'已答对')+'</b></div><small>'+esc(summary(s,i))+'</small>'+
+ '<p><b>'+scoreText(s,i)+'</b></p>'+gradingDetails(s,i)+
+ (rules[i].process&&r.work?.trim()?'<p>'+rules[i].rubric+'</p><label>过程分 <select onchange="dirty=true" id="process'+i+'"><option value="">待批阅</option>'+Array.from({length:rules[i].process+1},(_,n)=>'<option '+(n===f.process?'selected':'')+' value="'+n+'">'+n+' 分</option>').join('')+'</select></label>':'')+
+ (r.note?'<blockquote>'+esc(r.note)+'</blockquote>':'')+'<p>学生作答　'+esc(actual(r,i))+'　　参考　'+q[5]+'</p><details><summary>题目与解析</summary>'+q[3]+(q[4]||[]).map((x,j)=>'<p>'+letters[j]+'　'+x+'</p>').join('')+'<p>'+q[6]+'</p></details><b>建议追问　</b>'+q[7]+
+ '<textarea maxlength="800" oninput="dirty=true" id="text'+i+'" aria-label="回复第'+(i+1)+'题" placeholder="写给学生的反馈">'+esc(f.text||'')+'</textarea><div class="line"><label><input id="done'+i+'" type="checkbox" onchange="dirty=true" '+(f.done?'checked':'')+'> 已在课堂讲解</label><small id="msg'+i+'">'+(f.text?'已回复':'')+'</small><button onclick="reply('+i+',this)">保存并同步</button></div></article>'
+ }).join('')
+}
+async function reply(index,button){
+ if(busy)return
+ const s=current,text=el('text'+index).value.trim(),done=el('done'+index).checked
+ const raw=el('process'+index)?.value
+ const process=raw?Number(raw):undefined
+ if(raw===''&&s.feedback[index]?.process!=null){el('msg'+index).textContent='请指定过程分';return}
+ if(!text&&!done&&process===undefined&&!s.feedback[index]){el('msg'+index).textContent='请填写回复或标记已讲解';return}
+ busy=true;button.disabled=true;el('history').disabled=true
+ try{
+ const updated=await post('/reply',{id:s.id,index,text,done,process,version:s.version})
+ const drafts=included(s).map(i=>[el('text'+i).value,el('done'+i).checked,el('process'+i)?.value])
+ Object.assign(s,updated);draw();dirty=false
+ drafts.forEach(([v,d,m],j)=>{const i=included(s)[j];if(i!==index&&m!==el('process'+i)?.value){el('process'+i).value=m;dirty=true}if(i!==index&&(v!==el('text'+i).value||d!==el('done'+i).checked)){el('text'+i).value=v;el('done'+i).checked=d;dirty=true}})
+ el('msg'+index).textContent='已同步'
+ }catch(e){el('msg'+index).textContent=e.message}
+ finally{busy=false;button.disabled=false;el('history').disabled=false}
+}
+let fetching=false
+async function refresh(){
+ if(busy||fetching)return
+ fetching=true
+ try{
+ const before=current?.version
+ const fresh=await post('/list',{})
+ if(busy||before!==current?.version)return
+ const latest=!current||current.id===list[0]?.id
+ list=fresh;queue()
+ el('status').textContent='自动更新 · 共 '+list.length+' 次交卷'
+ if(!list.length){current=null;draw();return}
+ el('history').hidden=false
+ el('history').innerHTML=list.map((s,i)=>'<option value="'+esc(s.id)+'">第 '+(list.length-i)+' 次 · '+paperTitle(s)+' '+included(s).length+' 题 · '+new Date(s.time).toLocaleString('zh-CN')+'</option>').join('')
+ const next=latest&&!dirty?list[0]:list.find(x=>x.id===current?.id)||list[0]
+ el('history').value=next.id
+ if(!dirty&&(current?.id!==next.id||current.version!==next.version)){current=next;draw()}
+ }catch{el('status').textContent='连接中断，正在重试'}
+ finally{fetching=false}
+}
+refresh();setInterval(refresh,4000)
+</script></html>
